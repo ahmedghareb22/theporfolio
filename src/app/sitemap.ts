@@ -1,0 +1,40 @@
+import type { MetadataRoute } from 'next';
+import { routing } from '@/i18n/routing';
+import { getPosts, getProjects } from '@/lib/data';
+import { getLocalizedUrl } from '@/lib/site';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [projects, posts] = await Promise.all([getProjects(), getPosts()]);
+  const now = new Date();
+
+  const staticPaths = ['', '/projects', '/blog'];
+
+  const staticEntries: MetadataRoute.Sitemap = staticPaths.flatMap((path) =>
+    routing.locales.map((locale) => ({
+      url: getLocalizedUrl(locale, path),
+      lastModified: now,
+      changeFrequency: path === '' ? 'weekly' : 'monthly',
+      priority: path === '' ? 1.0 : 0.8,
+    }))
+  );
+
+  const projectEntries: MetadataRoute.Sitemap = projects.flatMap((project) =>
+    routing.locales.map((locale) => ({
+      url: getLocalizedUrl(locale, `/projects/${project.slug}`),
+      lastModified: new Date(project.updatedAt),
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    }))
+  );
+
+  const postEntries: MetadataRoute.Sitemap = posts.flatMap((post) =>
+    routing.locales.map((locale) => ({
+      url: getLocalizedUrl(locale, `/blog/${post.slug}`),
+      lastModified: new Date(post.updatedAt),
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    }))
+  );
+
+  return [...staticEntries, ...projectEntries, ...postEntries];
+}

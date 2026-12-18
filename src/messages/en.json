@@ -1,0 +1,115 @@
+{
+  "site": {
+    "brandName": "Kareem Mansour",
+    "role": "Frontend & Full-Stack Developer",
+    "tagline": "Engineering expressive, high-performance web products.",
+    "skipToContent": "Skip to main content"
+  },
+  "meta": {
+    "homeTitle": "Kareem Mansour — Frontend & Full-Stack Developer",
+    "homeDescription": "Portfolio of Kareem Mansour, a Frontend and Full-Stack Developer building accessible, high-performance web applications with Next.js and TypeScript.",
+    "projectsTitle": "Projects — Kareem Mansour",
+    "projectsDescription": "Selected frontend and full-stack web engineering projects, architecture case studies, and interactive experiences.",
+    "blogTitle": "Writing & Notes — Kareem Mansour",
+    "blogDescription": "Technical articles on frontend architecture, Next.js App Router, design systems, and web performance.",
+    "adminTitle": "Admin Workspace — Kareem Mansour",
+    "adminDescription": "Protected portfolio administration workspace."
+  },
+  "nav": {
+    "home": "Home",
+    "projects": "Projects",
+    "blog": "Writing",
+    "contact": "Contact",
+    "admin": "Admin",
+    "menuOpen": "Open navigation menu",
+    "menuClose": "Close navigation menu",
+    "switchLanguage": "Switch to Arabic",
+    "languageShort": "AR",
+    "themeToggle": "Toggle color theme",
+    "themeDark": "Switch to light mode",
+    "themeLight": "Switch to dark mode",
+    "mainNavLabel": "Primary navigation"
+  },
+  "home": {
+    "phaseBadge": "Foundation Phase",
+    "sections": {
+      "hero": {
+        "index": "01",
+        "heading": "Hero"
+      },
+      "about": {
+        "index": "02",
+        "heading": "About"
+      },
+      "projects": {
+        "index": "03",
+        "heading": "Projects"
+      },
+      "skills": {
+        "index": "04",
+        "heading": "Skills"
+      },
+      "experience": {
+        "index": "05",
+        "heading": "Experience"
+      },
+      "services": {
+        "index": "06",
+        "heading": "Services"
+      },
+      "testimonials": {
+        "index": "07",
+        "heading": "Testimonials"
+      },
+      "contact": {
+        "index": "08",
+        "heading": "Contact"
+      }
+    }
+  },
+  "projects": {
+    "heading": "Selected Projects",
+    "subheading": "Placeholder route wired to the bilingual data layer. Full project showcase coming in the next phase.",
+    "viewProject": "View project",
+    "backToProjects": "Back to all projects",
+    "roleLabel": "Role",
+    "clientLabel": "Client",
+    "yearLabel": "Year",
+    "stackLabel": "Stack",
+    "metricsLabel": "Outcome"
+  },
+  "blog": {
+    "heading": "Writing & Engineering Notes",
+    "subheading": "Placeholder route wired to the bilingual data layer. Full editorial layout coming in the next phase.",
+    "readPost": "Read article",
+    "backToBlog": "Back to all articles",
+    "minRead": "{minutes} min read"
+  },
+  "admin": {
+    "heading": "Admin coming soon",
+    "description": "This protected workspace will manage projects, writing, testimonials, and incoming messages once Supabase authentication is connected.",
+    "backHome": "Return to portfolio"
+  },
+  "footer": {
+    "quickLinks": "Navigation",
+    "social": "Connect",
+    "copyright": "© {year} Kareem Mansour. All rights reserved.",
+    "builtWith": "Built with Next.js, TypeScript, and next-intl.",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "x": "X (Twitter)",
+    "email": "Email"
+  },
+  "notFound": {
+    "code": "404",
+    "heading": "Page not found",
+    "description": "The page you requested does not exist or has been moved to another route.",
+    "backHome": "Return home"
+  },
+  "error": {
+    "heading": "Something went wrong",
+    "description": "An unexpected error occurred while rendering this view. You can retry loading the page or return home.",
+    "retry": "Try again",
+    "backHome": "Return home"
+  }
+}
