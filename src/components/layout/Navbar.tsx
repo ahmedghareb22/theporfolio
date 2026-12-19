@@ -2,50 +2,48 @@
 
 import { Menu, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
-import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { useCallback, useState } from 'react';
+import { LanguageSwitcher, ThemeToggle } from '@/components/ui';
+import { useEscapeKey, useScrolled } from '@/hooks';
 import { Link, usePathname } from '@/i18n/navigation';
+import { ROUTES, SECTION_IDS } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import { MobileNavDrawer, type NavLinkItem } from './MobileNavDrawer';
 
 export function Navbar() {
   const t = useTranslations();
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
+  const scrolled = useScrolled();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 16);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+  const closeMobile = useCallback(() => {
+    setMobileOpen(false);
   }, []);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMobileOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  useEscapeKey(closeMobile, mobileOpen);
 
-  const navLinks = [
-    { href: '/', label: t('nav.home'), isActive: pathname === '/' },
+  const navLinks: NavLinkItem[] = [
     {
-      href: '/projects',
+      href: ROUTES.HOME,
+      label: t('nav.home'),
+      isActive: pathname === ROUTES.HOME,
+    },
+    {
+      href: ROUTES.PROJECTS,
       label: t('nav.projects'),
-      isActive: pathname === '/projects' || pathname.startsWith('/projects/'),
+      isActive:
+        pathname === ROUTES.PROJECTS || pathname.startsWith(`${ROUTES.PROJECTS}/`),
     },
     {
-      href: '/blog',
+      href: ROUTES.BLOG,
       label: t('nav.blog'),
-      isActive: pathname === '/blog' || pathname.startsWith('/blog/'),
+      isActive: pathname === ROUTES.BLOG || pathname.startsWith(`${ROUTES.BLOG}/`),
     },
-    { href: '/#contact', label: t('nav.contact'), isActive: false },
+    {
+      href: `${ROUTES.HOME}#${SECTION_IDS.CONTACT}`,
+      label: t('nav.contact'),
+      isActive: false,
+    },
   ];
 
   return (
@@ -58,16 +56,14 @@ export function Navbar() {
       )}
     >
       <div className="container-shell flex h-[var(--header-height)] items-center justify-between gap-8">
-        {/* Zone 1: Brand Wordmark */}
         <Link
-          href="/"
-          onClick={() => setMobileOpen(false)}
-          className="shrink-0 whitespace-nowrap font-[family-name:var(--font-active-display)] text-lg font-bold tracking-tight text-[var(--text-primary)] transition-colors hover:text-[var(--accent-text)]"
+          href={ROUTES.HOME}
+          onClick={closeMobile}
+          className="shrink-0 font-[family-name:var(--font-active-display)] text-lg font-bold tracking-tight whitespace-nowrap text-[var(--text-primary)] transition-colors hover:text-[var(--accent-text)]"
         >
           {t('site.brandName')}
         </Link>
 
-        {/* Zone 2: Desktop Navigation Links */}
         <nav
           aria-label={t('nav.mainNavLabel')}
           className="hidden items-center gap-7 md:flex"
@@ -78,7 +74,7 @@ export function Navbar() {
               href={item.href}
               aria-current={item.isActive ? 'page' : undefined}
               className={cn(
-                'relative shrink-0 whitespace-nowrap py-1 text-sm font-medium transition-colors duration-150',
+                'relative shrink-0 py-1 text-sm font-medium whitespace-nowrap transition-colors duration-150',
                 item.isActive
                   ? 'text-[var(--accent-text)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -95,7 +91,6 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Zone 3: Language Switcher, Theme Toggle & Mobile Trigger */}
         <div className="flex shrink-0 items-center gap-2.5">
           <LanguageSwitcher />
           <ThemeToggle />
@@ -116,34 +111,12 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
-      {mobileOpen && (
-        <nav
-          id="mobile-navigation"
-          aria-label={t('nav.mainNavLabel')}
-          className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-5 py-6 md:hidden"
-        >
-          <ul className="flex flex-col gap-3">
-            {navLinks.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  aria-current={item.isActive ? 'page' : undefined}
-                  className={cn(
-                    'flex min-h-11 items-center justify-between rounded-md px-3 text-base font-medium transition-colors',
-                    item.isActive
-                      ? 'bg-[var(--bg-surface-subtle)] text-[var(--accent-text)]'
-                      : 'text-[var(--text-primary)] hover:bg-[var(--bg-surface-subtle)]'
-                  )}
-                >
-                  <span>{item.label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+      <MobileNavDrawer
+        open={mobileOpen}
+        label={t('nav.mainNavLabel')}
+        links={navLinks}
+        onNavigate={closeMobile}
+      />
     </header>
   );
 }

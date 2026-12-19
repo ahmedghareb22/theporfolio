@@ -1,16 +1,17 @@
-import type { Metadata } from 'next';
-import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { AboutSection } from '@/components/sections/AboutSection';
-import { ContactSection } from '@/components/sections/ContactSection';
-import { ExperienceSection } from '@/components/sections/ExperienceSection';
-import { HeroSection } from '@/components/sections/HeroSection';
-import { ProjectsSection } from '@/components/sections/ProjectsSection';
-import { ServicesSection } from '@/components/sections/ServicesSection';
-import { SkillsSection } from '@/components/sections/SkillsSection';
-import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
-import { routing, type AppLocale } from '@/i18n/routing';
+import {
+  AboutSection,
+  ContactSection,
+  ExperienceSection,
+  Hero,
+  ProjectsSection,
+  ServicesSection,
+  SkillsSection,
+  TestimonialsSection,
+} from '@/components/sections';
+import { resolveLocale } from '@/lib/locale';
 import { buildPageMetadata } from '@/lib/site';
+import type { Metadata } from 'next';
 
 export async function generateMetadata({
   params,
@@ -18,9 +19,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const resolvedLocale: AppLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
+  const resolvedLocale = resolveLocale(locale);
   const t = await getTranslations({ locale: resolvedLocale, namespace: 'meta' });
 
   return buildPageMetadata({
@@ -37,14 +36,12 @@ export default async function HomePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const resolvedLocale: AppLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
+  const resolvedLocale = resolveLocale(locale);
   setRequestLocale(resolvedLocale);
 
   return (
     <>
-      <HeroSection />
+      <Hero locale={resolvedLocale} />
       <AboutSection />
       <ProjectsSection />
       <SkillsSection />

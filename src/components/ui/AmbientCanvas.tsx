@@ -3,6 +3,7 @@
 import { Float } from '@react-three/drei';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
+import { THREE_CONFIG } from '@/lib/constants';
 import type { Mesh } from 'three';
 
 function WireframePolyhedron() {
@@ -10,16 +11,18 @@ function WireframePolyhedron() {
 
   useFrame((_, delta) => {
     if (!meshRef.current) return;
-    meshRef.current.rotation.y += delta * 0.18;
-    meshRef.current.rotation.x += delta * 0.08;
+    meshRef.current.rotation.y += delta * THREE_CONFIG.ROTATION_SPEED_Y;
+    meshRef.current.rotation.x += delta * THREE_CONFIG.ROTATION_SPEED_X;
   });
 
   return (
     <Float speed={1.4} rotationIntensity={0.25} floatIntensity={0.4}>
       <mesh ref={meshRef}>
-        <icosahedronGeometry args={[1.55, 1]} />
+        <icosahedronGeometry
+          args={[THREE_CONFIG.POLYHEDRON_RADIUS, THREE_CONFIG.POLYHEDRON_DETAIL]}
+        />
         <meshStandardMaterial
-          color="#b9ff2c"
+          color={THREE_CONFIG.ACCENT_HEX}
           wireframe
           roughness={0.35}
           metalness={0.65}
@@ -37,8 +40,15 @@ export function AmbientCanvas({ className = '' }: { className?: string }) {
     <div className={className} aria-hidden="true">
       <Canvas
         dpr={[1, 1.5]}
-        camera={{ position: [0, 0, 4.5], fov: 42 }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        camera={{
+          position: [0, 0, THREE_CONFIG.CAMERA_Z],
+          fov: THREE_CONFIG.CAMERA_FOV,
+        }}
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance',
+        }}
       >
         <ambientLight intensity={0.6} />
         <directionalLight position={[4, 4, 4]} intensity={1.4} />

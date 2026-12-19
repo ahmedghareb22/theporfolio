@@ -22,7 +22,7 @@ export function LanguageSwitcher() {
       type="button"
       onClick={handleSwitch}
       aria-label={t('switchLanguage')}
-      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-xs font-semibold tracking-wide text-[var(--text-primary)] whitespace-nowrap transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--accent-text)]"
+      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-xs font-semibold tracking-wide whitespace-nowrap text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--accent-text)]"
     >
       <Languages className="h-3.5 w-3.5" aria-hidden="true" />
       <span>{t('languageShort')}</span>

@@ -1,17 +1,18 @@
 'use client';
 
 import * as React from 'react';
-
-const MOBILE_BREAKPOINT = 768;
+import { LAYOUT_METRICS } from '@/lib/constants';
 
 function subscribe(callback: () => void) {
-  const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
+  const mql = window.matchMedia(
+    `(max-width: ${LAYOUT_METRICS.MOBILE_BREAKPOINT_PX - 1}px)`
+  );
   mql.addEventListener('change', callback);
   return () => mql.removeEventListener('change', callback);
 }
 
 function getSnapshot() {
-  return window.innerWidth < MOBILE_BREAKPOINT;
+  return window.innerWidth < LAYOUT_METRICS.MOBILE_BREAKPOINT_PX;
 }
 
 function getServerSnapshot() {

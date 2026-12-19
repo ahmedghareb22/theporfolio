@@ -19,11 +19,8 @@ import type {
 } from '@/types';
 
 /**
- * Data Access Layer (Phase 0: Mock Data -> Phase 1+: Supabase)
- *
- * Every function returns a Promise matching the exact shape expected from
- * future Supabase table queries so components never need to be refactored
- * when swapping mock data for a live Postgres database.
+ * Data Access Layer (Phase 0: Mock Data -> Phase 1+: Supabase).
+ * Components call only these async functions so swapping to Supabase requires zero UI edits.
  */
 
 export async function getProjects(): Promise<Project[]> {
@@ -44,9 +41,7 @@ export async function getSkills(): Promise<Skill[]> {
   return [...mockSkills].sort((a, b) => a.order - b.order);
 }
 
-export async function getSkillsByCategory(): Promise<
-  Record<SkillCategory, Skill[]>
-> {
+export async function getSkillsByCategory(): Promise<Record<SkillCategory, Skill[]>> {
   const skills = await getSkills();
   return {
     frontend: skills.filter((s) => s.category === 'frontend'),
@@ -72,8 +67,7 @@ export async function getPosts(): Promise<Post[]> {
   return mockPosts
     .filter((post) => post.published)
     .sort(
-      (a, b) =>
-        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+      (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
     );
 }
 
@@ -89,11 +83,36 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 export async function submitContactMessage(
   input: Omit<Message, 'id' | 'read' | 'createdAt'> & { locale: Locale }
 ): Promise<Message> {
-  // Phase 1+: Insert into Supabase `messages` table via Server Action / Route Handler
+  // Phase 2: Insert into Supabase `messages` table via server-only client.
   return {
-    id: `msg-${Date.now()}`,
+    id: `msg-${crypto.randomUUID()}`,
     ...input,
     read: false,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+export interface NewTestimonialInput {
+  authorName: string;
+  authorRole: string;
+  company: string;
+  quote: string;
+  projectRef?: string;
+  locale: Locale;
+}
+
+export async function submitTestimonial(
+  input: NewTestimonialInput
+): Promise<Testimonial> {
+  // Phase 2: Insert into Supabase `testimonials` table with server-enforced status: 'pending'.
+  return {
+    id: `test-${crypto.randomUUID()}`,
+    authorName: { en: input.authorName, ar: input.authorName },
+    authorRole: { en: input.authorRole, ar: input.authorRole },
+    company: { en: input.company, ar: input.company },
+    quote: { en: input.quote, ar: input.quote },
+    ...(input.projectRef ? { projectRef: input.projectRef } : {}),
+    status: 'pending',
     createdAt: new Date().toISOString(),
   };
 }

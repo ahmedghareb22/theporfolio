@@ -16,8 +16,8 @@ export const mockTestimonials: Testimonial[] = [
       ar: 'مختبرات نايل ستاك الرقمية',
     },
     quote: {
-      en: 'Kareem stepped into our production codebase during his internship and shipped clean, well-typed Next.js features from week two. His attention to RTL edge cases saved our team dozens of hours.',
-      ar: 'انضم كريم إلى بيئة العمل الإنتاجية خلال تدريبه وبدأ بتسليم ميزات متقنة بـ Next.js منذ الأسبوع الثاني. اهتمامه بتفاصيل دعم RTL وفّر على فريقنا عشرات الساعات.',
+      en: 'Ahmed stepped into our production codebase during his internship and shipped clean, well-typed Next.js features from week two. His attention to RTL edge cases saved our team dozens of hours.',
+      ar: 'انضم أحمد إلى بيئة العمل الإنتاجية خلال تدريبه وبدأ بتسليم ميزات متقنة بـ Next.js منذ الأسبوع الثاني. اهتمامه بتفاصيل دعم RTL وفّر على فريقنا عشرات الساعات.',
     },
     projectRef: 'khatwa-analytics-workspace',
     status: 'approved',
@@ -60,8 +60,8 @@ export const mockTestimonials: Testimonial[] = [
       ar: 'مؤسسة رؤيا الثقافية',
     },
     quote: {
-      en: 'Kareem translated our architectural exhibition into a fast, tactile web experience without sacrificing accessibility or mobile frame rates.',
-      ar: 'نجح كريم في تحويل معرضنا المعماري إلى تجربة ويب سريعة وملموسة دون التضحية بإمكانية الوصول أو سلاسة الأداء على الهواتف.',
+      en: 'Ahmed translated our architectural exhibition into a fast, tactile web experience without sacrificing accessibility or mobile frame rates.',
+      ar: 'نجح أحمد في تحويل معرضنا المعماري إلى تجربة ويب سريعة وملموسة دون التضحية بإمكانية الوصول أو سلاسة الأداء على الهواتف.',
     },
     projectRef: 'ruya-spatial-archive',
     status: 'approved',

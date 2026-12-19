@@ -3,16 +3,16 @@ import type { SiteSettings } from '@/types';
 export const mockSiteSettings: SiteSettings = {
   id: 'site-settings-default',
   brandName: {
-    en: 'Kareem Mansour',
-    ar: 'كريم منصور',
+    en: 'Ahmed Gharib',
+    ar: 'أحمد غريب',
   },
   fullName: {
-    en: 'Kareem Mansour',
-    ar: 'كريم منصور',
+    en: 'Ahmed Gharib',
+    ar: 'أحمد غريب',
   },
   headline: {
-    en: 'Frontend & Full-Stack Developer',
-    ar: 'مطور واجهات أمامية وتطبيقات ويب متكاملة',
+    en: 'Frontend Developer',
+    ar: 'مطور واجهات أمامية',
   },
   availabilityStatus: {
     en: 'Available for select freelance & full-time roles',
@@ -22,7 +22,7 @@ export const mockSiteSettings: SiteSettings = {
     en: 'Cairo, Egypt — Remote Worldwide',
     ar: 'القاهرة، مصر — متاح للعمل عن بُعد',
   },
-  email: 'hello@kareemmansour.dev',
+  email: 'hello@ahmedgharib.dev',
   socialLinks: {
     github: 'https://github.com',
     linkedin: 'https://linkedin.com',

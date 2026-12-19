@@ -1,17 +1,17 @@
-import type { Metadata } from 'next';
 import { Bricolage_Grotesque, Cairo, DM_Sans } from 'next/font/google';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
-import type { ReactNode } from 'react';
-import { Footer } from '@/components/layout/Footer';
-import { Navbar } from '@/components/layout/Navbar';
-import { PageTransition } from '@/components/layout/PageTransition';
-import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvider';
-import { ThemeProvider } from '@/components/providers/ThemeProvider';
-import { CustomCursor } from '@/components/ui/CustomCursor';
-import { routing, type AppLocale } from '@/i18n/routing';
+import { Footer, Navbar, PageTransition } from '@/components/layout';
+import { SmoothScrollProvider, ThemeProvider } from '@/components/providers';
+import { CustomCursor } from '@/components/ui';
+import { routing } from '@/i18n/routing';
+import { getSiteSettings } from '@/lib/data';
+import { resolveLocale } from '@/lib/locale';
 import { getSiteUrl } from '@/lib/site';
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 
 const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
@@ -44,10 +44,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const resolvedLocale: AppLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
-
+  const resolvedLocale = resolveLocale(locale);
   const t = await getTranslations({ locale: resolvedLocale, namespace: 'meta' });
   const siteUrl = getSiteUrl();
 
@@ -83,8 +80,14 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
 
-  const messages = await getMessages();
-  const t = await getTranslations({ locale, namespace: 'site' });
+  const [messages, t, settings, requestHeaders] = await Promise.all([
+    getMessages(),
+    getTranslations({ locale, namespace: 'site' }),
+    getSiteSettings(),
+    headers(),
+  ]);
+
+  const nonce = requestHeaders.get('x-nonce') ?? undefined;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   return (
@@ -96,11 +99,11 @@ export default async function LocaleLayout({
     >
       <body className="flex min-h-dvh flex-col antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <ThemeProvider>
+          <ThemeProvider nonce={nonce}>
             <SmoothScrollProvider dir={dir}>
               <a
                 href="#main-content"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:start-4 focus:z-50 focus:rounded-md focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--accent-ink)]"
+                className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--accent-ink)]"
               >
                 {t('skipToContent')}
               </a>
@@ -112,7 +115,7 @@ export default async function LocaleLayout({
                 <PageTransition>{children}</PageTransition>
               </main>
 
-              <Footer locale={locale} />
+              <Footer locale={locale} settings={settings} />
             </SmoothScrollProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

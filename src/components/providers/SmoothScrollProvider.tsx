@@ -4,16 +4,14 @@ import { MotionConfig } from 'framer-motion';
 import gsap from 'gsap';
 import Lenis from 'lenis';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { MOTION_CONFIG } from '@/lib/constants';
 
 interface SmoothScrollProviderProps {
   children: ReactNode;
   dir: 'ltr' | 'rtl';
 }
 
-export function SmoothScrollProvider({
-  children,
-  dir,
-}: SmoothScrollProviderProps) {
+export function SmoothScrollProvider({ children, dir }: SmoothScrollProviderProps) {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
@@ -26,13 +24,13 @@ export function SmoothScrollProvider({
     }
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: MOTION_CONFIG.LENIS_DURATION_S,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 1.5,
+      wheelMultiplier: MOTION_CONFIG.LENIS_WHEEL_MULTIPLIER,
+      touchMultiplier: MOTION_CONFIG.LENIS_TOUCH_MULTIPLIER,
     });
 
     lenisRef.current = lenis;

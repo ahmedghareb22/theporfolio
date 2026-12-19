@@ -2,6 +2,7 @@
 
 import gsap from 'gsap';
 import { useEffect, useRef } from 'react';
+import { MOTION_CONFIG } from '@/lib/constants';
 
 export function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -21,8 +22,14 @@ export function CustomCursor() {
       return;
     }
 
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.22, ease: 'power3.out' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.22, ease: 'power3.out' });
+    const xTo = gsap.quickTo(el, 'x', {
+      duration: MOTION_CONFIG.CURSOR_LERP_DURATION_S,
+      ease: 'power3.out',
+    });
+    const yTo = gsap.quickTo(el, 'y', {
+      duration: MOTION_CONFIG.CURSOR_LERP_DURATION_S,
+      ease: 'power3.out',
+    });
 
     let isVisible = false;
 
@@ -43,8 +50,8 @@ export function CustomCursor() {
       );
 
       gsap.to(el, {
-        scale: interactive ? 2.2 : 1,
-        duration: 0.18,
+        scale: interactive ? MOTION_CONFIG.CURSOR_ACTIVE_SCALE : 1,
+        duration: MOTION_CONFIG.CURSOR_SCALE_DURATION_S,
         ease: 'power2.out',
         overwrite: 'auto',
       });

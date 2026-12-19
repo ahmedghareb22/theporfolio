@@ -1,19 +1,10 @@
-import type { Metadata } from 'next';
 import { routing, type AppLocale } from '@/i18n/routing';
+import { SITE_METADATA_DEFAULTS } from '@/lib/constants';
+import { resolveCanonicalBaseUrl } from '@/lib/env';
+import type { Metadata } from 'next';
 
-/**
- * Resolves the canonical site URL from NEXT_PUBLIC_SITE_URL.
- * Falls back cleanly to Vercel preview URL, APP_URL, or localhost during development.
- * Zero hardcoded production URLs.
- */
 export function getSiteUrl(): string {
-  const configured =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '') ||
-    process.env.APP_URL ||
-    'http://localhost:3000';
-
-  return configured.replace(/\/+$/, '');
+  return resolveCanonicalBaseUrl();
 }
 
 export function getLocalizedUrl(locale: AppLocale, path = ''): string {
@@ -47,6 +38,11 @@ export function buildPageMetadata({
   }
   languages['x-default'] = getLocalizedUrl(routing.defaultLocale, path);
 
+  const primaryOgLocale = SITE_METADATA_DEFAULTS.LOCALE_TAGS[locale];
+  const alternateOgLocales = routing.locales
+    .filter((loc) => loc !== locale)
+    .map((loc) => SITE_METADATA_DEFAULTS.LOCALE_TAGS[loc]);
+
   return {
     title,
     description,
@@ -59,9 +55,9 @@ export function buildPageMetadata({
       description,
       url: canonical,
       type,
-      locale: locale === 'ar' ? 'ar_EG' : 'en_US',
-      alternateLocale: locale === 'ar' ? ['en_US'] : ['ar_EG'],
-      siteName: locale === 'ar' ? 'كريم منصور' : 'Kareem Mansour',
+      locale: primaryOgLocale,
+      alternateLocale: alternateOgLocales,
+      siteName: locale === 'ar' ? 'أحمد غريب' : 'Ahmed Gharib',
     },
     twitter: {
       card: 'summary_large_image',

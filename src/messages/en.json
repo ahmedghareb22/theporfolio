@@ -1,18 +1,18 @@
 {
   "site": {
-    "brandName": "Kareem Mansour",
-    "role": "Frontend & Full-Stack Developer",
+    "brandName": "Ahmed Gharib",
+    "role": "Frontend Developer",
     "tagline": "Engineering expressive, high-performance web products.",
     "skipToContent": "Skip to main content"
   },
   "meta": {
-    "homeTitle": "Kareem Mansour — Frontend & Full-Stack Developer",
-    "homeDescription": "Portfolio of Kareem Mansour, a Frontend and Full-Stack Developer building accessible, high-performance web applications with Next.js and TypeScript.",
-    "projectsTitle": "Projects — Kareem Mansour",
+    "homeTitle": "Ahmed Gharib — Frontend Developer",
+    "homeDescription": "Portfolio of Ahmed Gharib, a Frontend Developer building accessible, high-performance web applications with Next.js and TypeScript.",
+    "projectsTitle": "Projects — Ahmed Gharib",
     "projectsDescription": "Selected frontend and full-stack web engineering projects, architecture case studies, and interactive experiences.",
-    "blogTitle": "Writing & Notes — Kareem Mansour",
+    "blogTitle": "Writing & Notes — Ahmed Gharib",
     "blogDescription": "Technical articles on frontend architecture, Next.js App Router, design systems, and web performance.",
-    "adminTitle": "Admin Workspace — Kareem Mansour",
+    "adminTitle": "Admin Workspace — Ahmed Gharib",
     "adminDescription": "Protected portfolio administration workspace."
   },
   "nav": {
@@ -32,6 +32,13 @@
   },
   "home": {
     "phaseBadge": "Foundation Phase",
+    "hero": {
+      "scrollLabel": "Scroll to explore",
+      "nameSceneLabel": "{name} — {role}",
+      "dustCaption": "Everything starts as tiny pieces.",
+      "sphereCaption": "I put them together.",
+      "fallbackLabel": "Interactive particle portrait"
+    },
     "sections": {
       "hero": {
         "index": "01",
@@ -93,7 +100,7 @@
   "footer": {
     "quickLinks": "Navigation",
     "social": "Connect",
-    "copyright": "© {year} Kareem Mansour. All rights reserved.",
+    "copyright": "© {year} Ahmed Gharib. All rights reserved.",
     "builtWith": "Built with Next.js, TypeScript, and next-intl.",
     "github": "GitHub",
     "linkedin": "LinkedIn",

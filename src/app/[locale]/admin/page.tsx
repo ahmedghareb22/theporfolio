@@ -1,9 +1,10 @@
-import type { Metadata } from 'next';
-import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Link } from '@/i18n/navigation';
-import { routing, type AppLocale } from '@/i18n/routing';
+import { Link, redirect } from '@/i18n/navigation';
+import { hasServerAdminSession } from '@/lib/auth';
+import { ROUTES } from '@/lib/constants';
+import { resolveLocale } from '@/lib/locale';
 import { buildPageMetadata } from '@/lib/site';
+import type { Metadata } from 'next';
 
 export async function generateMetadata({
   params,
@@ -11,14 +12,12 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const resolvedLocale: AppLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
+  const resolvedLocale = resolveLocale(locale);
   const t = await getTranslations({ locale: resolvedLocale, namespace: 'meta' });
 
   return buildPageMetadata({
     locale: resolvedLocale,
-    path: '/admin',
+    path: ROUTES.ADMIN,
     title: t('adminTitle'),
     description: t('adminDescription'),
     noIndex: true,
@@ -31,10 +30,14 @@ export default async function AdminPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const resolvedLocale: AppLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
+  const resolvedLocale = resolveLocale(locale);
   setRequestLocale(resolvedLocale);
+
+  // Defense in depth alongside middleware deny-by-default check.
+  const isAuthorized = await hasServerAdminSession();
+  if (!isAuthorized) {
+    redirect({ href: ROUTES.HOME, locale: resolvedLocale });
+  }
 
   const t = await getTranslations('admin');
 
@@ -46,7 +49,7 @@ export default async function AdminPage({
           {t('description')}
         </p>
         <Link
-          href="/"
+          href={ROUTES.HOME}
           className="mt-8 inline-flex h-11 items-center rounded-md bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
         >
           {t('backHome')}

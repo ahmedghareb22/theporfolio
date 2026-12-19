@@ -1,22 +1,59 @@
 import { ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { getSiteSettings } from '@/lib/data';
-import type { Locale } from '@/types';
+import { ROUTES } from '@/lib/constants';
+import { isSafeExternalUrl } from '@/lib/sanitize';
+import type { Locale, SiteSettings } from '@/types';
 
-export async function Footer({ locale }: { locale: Locale }) {
+interface FooterProps {
+  locale: Locale;
+  settings: SiteSettings;
+}
+
+export async function Footer({ locale, settings }: FooterProps) {
   const t = await getTranslations();
-  const settings = await getSiteSettings();
   const currentYear = new Date().getFullYear();
+
+  const quickLinks = [
+    { href: ROUTES.HOME, label: t('nav.home') },
+    { href: ROUTES.PROJECTS, label: t('nav.projects') },
+    { href: ROUTES.BLOG, label: t('nav.blog') },
+  ];
+
+  const socialLinks = [
+    {
+      href: settings.socialLinks.github,
+      label: t('footer.github'),
+      icon: Github,
+      external: true,
+    },
+    {
+      href: settings.socialLinks.linkedin,
+      label: t('footer.linkedin'),
+      icon: Linkedin,
+      external: true,
+    },
+    {
+      href: settings.socialLinks.x,
+      label: t('footer.x'),
+      icon: ArrowUpRight,
+      external: true,
+    },
+    {
+      href: `mailto:${settings.email}`,
+      label: t('footer.email'),
+      icon: Mail,
+      external: false,
+    },
+  ].filter((item) => isSafeExternalUrl(item.href));
 
   return (
     <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
       <div className="container-shell py-14">
         <div className="grid gap-10 md:grid-cols-12">
-          {/* Brand Summary */}
           <div className="md:col-span-5">
             <Link
-              href="/"
+              href={ROUTES.HOME}
               className="inline-block font-[family-name:var(--font-active-display)] text-xl font-bold tracking-tight text-[var(--text-primary)]"
             >
               {settings.brandName[locale]}
@@ -26,99 +63,46 @@ export async function Footer({ locale }: { locale: Locale }) {
             </p>
           </div>
 
-          {/* Quick Links */}
           <div className="md:col-span-3">
             <h2 className="text-xs font-semibold tracking-wide text-[var(--text-muted)]">
               {t('footer.quickLinks')}
             </h2>
             <ul className="mt-4 flex flex-col gap-2.5 text-sm">
-              <li>
-                <Link
-                  href="/"
-                  className="text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-text)]"
-                >
-                  {t('nav.home')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/projects"
-                  className="text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-text)]"
-                >
-                  {t('nav.projects')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/blog"
-                  className="text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-text)]"
-                >
-                  {t('nav.blog')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/admin"
-                  className="text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-text)]"
-                >
-                  {t('nav.admin')}
-                </Link>
-              </li>
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-text)]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Social Links Placeholders */}
           <div className="md:col-span-4">
             <h2 className="text-xs font-semibold tracking-wide text-[var(--text-muted)]">
               {t('footer.social')}
             </h2>
             <ul className="mt-4 flex flex-wrap gap-3">
-              <li>
-                <a
-                  href={settings.socialLinks.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={t('footer.github')}
-                  className="inline-flex h-10 items-center gap-2 rounded-md border border-[var(--border-hairline)] px-3.5 text-sm text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                >
-                  <Github className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('footer.github')}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={settings.socialLinks.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={t('footer.linkedin')}
-                  className="inline-flex h-10 items-center gap-2 rounded-md border border-[var(--border-hairline)] px-3.5 text-sm text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                >
-                  <Linkedin className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('footer.linkedin')}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={settings.socialLinks.x}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={t('footer.x')}
-                  className="inline-flex h-10 items-center gap-2 rounded-md border border-[var(--border-hairline)] px-3.5 text-sm text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                >
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('footer.x')}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${settings.email}`}
-                  aria-label={t('footer.email')}
-                  className="inline-flex h-10 items-center gap-2 rounded-md border border-[var(--border-hairline)] px-3.5 text-sm text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                >
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('footer.email')}</span>
-                </a>
-              </li>
+              {socialLinks.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.label}>
+                    <a
+                      href={item.href}
+                      target={item.external ? '_blank' : undefined}
+                      rel={item.external ? 'noopener noreferrer' : undefined}
+                      aria-label={item.label}
+                      className="inline-flex h-10 items-center gap-2 rounded-md border border-[var(--border-hairline)] px-3.5 text-sm text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>

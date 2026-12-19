@@ -1,21 +1,16 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
 import { Link } from '@/i18n/navigation';
+import { ROUTES } from '@/lib/constants';
 
 export default function LocaleError({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
   const t = useTranslations('error');
-
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
 
   return (
     <section className="section-space pt-[calc(var(--header-height)+var(--section-py))]">
@@ -33,7 +28,7 @@ export default function LocaleError({
             {t('retry')}
           </button>
           <Link
-            href="/"
+            href={ROUTES.HOME}
             className="inline-flex h-11 items-center rounded-md border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
           >
             {t('backHome')}

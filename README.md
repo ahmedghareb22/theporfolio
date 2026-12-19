@@ -13,8 +13,10 @@ A bilingual (English / Arabic RTL), dark-first personal portfolio foundation bui
    npm install
    npm run dev
    ```
-3. Run type-checking, linting, and production build checks:
+3. Run type-checking, formatting, linting, and production build checks:
    ```bash
+   npm run typecheck
+   npm run format:check
    npm run lint
    npm run build
    ```
@@ -24,13 +26,14 @@ A bilingual (English / Arabic RTL), dark-first personal portfolio foundation bui
 ```text
 src/
 ├── app/
+│   ├── api/                 # Hardened API route handlers (contact, testimonials)
 │   ├── [locale]/
-│   │   ├── admin/           # Protected workspace placeholder (noindex)
+│   │   ├── admin/           # Protected workspace placeholder (deny-by-default, noindex)
 │   │   ├── blog/            # Blog index + [slug] detail placeholders
 │   │   ├── projects/        # Projects index + [slug] detail placeholders
 │   │   ├── [...rest]/       # Catch-all for localized 404 handling
-│   │   ├── error.tsx        # Branded error boundary
-│   │   ├── layout.tsx       # Locale shell, Google fonts, providers, nav/footer
+│   │   ├── error.tsx        # Branded error boundary (no internal error leaks)
+│   │   ├── layout.tsx       # Locale shell, Google fonts, CSP nonce, providers, nav/footer
 │   │   ├── not-found.tsx    # Branded 404 page
 │   │   └── page.tsx         # Home page with 8 ordered section placeholders
 │   ├── globals.css          # Tailwind v4 setup, theme tokens, fluid typography
@@ -38,17 +41,30 @@ src/
 │   ├── robots.ts            # Env-driven robots.txt (excludes /admin)
 │   └── sitemap.ts           # Dynamic EN/AR sitemap.xml
 ├── components/
-│   ├── layout/              # Navbar, Footer, PageTransition
+│   ├── layout/              # Navbar, MobileNavDrawer, Footer, PageTransition
 │   ├── providers/           # ThemeProvider, SmoothScrollProvider (Lenis + MotionConfig)
-│   ├── sections/            # Hero, About, Projects, Skills, Experience, Services, Testimonials, Contact
-│   └── ui/                  # ThemeToggle, LanguageSwitcher, CustomCursor, AmbientCanvas (R3F)
+│   ├── sections/            # SectionPlaceholder + Hero..Contact ordered sections
+│   └── ui/                  # ThemeToggle, LanguageSwitcher, CustomCursor, AmbientCanvas
 ├── data/                    # Typed bilingual mock data modules
-├── hooks/                   # Client hooks
+├── hooks/                   # Client hooks (useIsMobile, useScrolled, useEscapeKey)
 ├── i18n/                    # next-intl routing, navigation helpers, request config
-├── lib/                     # Async data layer (data.ts), SEO metadata helpers (site.ts), utils
+├── lib/
+│   ├── actions/             # Server Actions for form submissions
+│   ├── api/                 # Shared route handler helpers
+│   ├── schemas/             # Zod validation schemas (contact, testimonial, admin)
+│   ├── auth.ts              # Deny-by-default /admin auth placeholder
+│   ├── constants.ts         # Centralized constants
+│   ├── data.ts              # Async data layer (ready for Supabase swap)
+│   ├── env.ts               # Zod-validated server/public env helpers
+│   ├── locale.ts            # Shared locale resolution helper
+│   ├── rate-limit.ts        # Swappable rate limiter abstraction
+│   ├── sanitize.ts          # Plain-text, HTML, and URL sanitization helpers
+│   ├── site.ts              # Canonical URL & SEO metadata helpers
+│   ├── submissions.ts       # Shared submission validation/sanitization pipeline
+│   └── utils.ts             # Classname merge helper
 ├── messages/                # Translation dictionaries (en.json, ar.json)
 ├── types/                   # TypeScript interfaces mirroring future DB tables
-└── middleware.ts            # Locale prefix routing middleware (Next.js 15)
+└── middleware.ts            # CSP nonces, /admin auth guard, and locale routing
 ```
 
 ## Adding a Language String
@@ -58,8 +74,5 @@ src/
 
 ## Swapping Mock Data for Supabase
 
-All pages and components read data exclusively through async functions in `src/lib/data.ts` (such as `getProjects()`, `getSkillsByCategory()`, `getTestimonials()`, and `getPosts()`).
-
-To connect Supabase later:
-1. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` / Vercel.
-2. Replace the mock array reads inside `src/lib/data.ts` with Supabase queries returning the exact interfaces defined in `src/types/index.ts`—no page or component edits required.
+All pages read data exclusively through async functions in `src/lib/data.ts`.
+See `SECURITY.md` for the security architecture and the Phase 2 Supabase RLS, Auth, and Storage checklist.

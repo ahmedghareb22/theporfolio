@@ -1,12 +1,13 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { routing, type AppLocale } from '@/i18n/routing';
+import { routing } from '@/i18n/routing';
+import { ROUTES } from '@/lib/constants';
 import { getProjectBySlug, getProjects } from '@/lib/data';
+import { resolveLocale } from '@/lib/locale';
 import { buildPageMetadata } from '@/lib/site';
+import type { Metadata } from 'next';
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -24,9 +25,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const resolvedLocale: AppLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
+  const resolvedLocale = resolveLocale(locale);
   const project = await getProjectBySlug(slug);
 
   if (!project) {
@@ -35,7 +34,7 @@ export async function generateMetadata({
 
   return buildPageMetadata({
     locale: resolvedLocale,
-    path: `/projects/${project.slug}`,
+    path: `${ROUTES.PROJECTS}/${project.slug}`,
     title: project.title[resolvedLocale],
     description: project.summary[resolvedLocale],
   });
@@ -47,9 +46,7 @@ export default async function ProjectDetailPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const resolvedLocale: AppLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
+  const resolvedLocale = resolveLocale(locale);
   setRequestLocale(resolvedLocale);
 
   const [t, project] = await Promise.all([
@@ -67,7 +64,7 @@ export default async function ProjectDetailPage({
     <article className="section-space pt-[calc(var(--header-height)+var(--section-py))]">
       <div className="container-shell">
         <Link
-          href="/projects"
+          href={ROUTES.PROJECTS}
           className="inline-flex items-center gap-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-text)]"
         >
           <BackArrow className="h-4 w-4" aria-hidden="true" />

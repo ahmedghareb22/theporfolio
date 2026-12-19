@@ -1,11 +1,11 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import type { Metadata } from 'next';
-import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { routing, type AppLocale } from '@/i18n/routing';
+import { ROUTES } from '@/lib/constants';
 import { getProjects } from '@/lib/data';
+import { resolveLocale } from '@/lib/locale';
 import { buildPageMetadata } from '@/lib/site';
+import type { Metadata } from 'next';
 
 export async function generateMetadata({
   params,
@@ -13,14 +13,12 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const resolvedLocale: AppLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
+  const resolvedLocale = resolveLocale(locale);
   const t = await getTranslations({ locale: resolvedLocale, namespace: 'meta' });
 
   return buildPageMetadata({
     locale: resolvedLocale,
-    path: '/projects',
+    path: ROUTES.PROJECTS,
     title: t('projectsTitle'),
     description: t('projectsDescription'),
   });
@@ -32,18 +30,12 @@ export default async function ProjectsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const resolvedLocale: AppLocale = hasLocale(routing.locales, locale)
-    ? locale
-    : routing.defaultLocale;
+  const resolvedLocale = resolveLocale(locale);
   setRequestLocale(resolvedLocale);
 
-  const [t, projects] = await Promise.all([
-    getTranslations('projects'),
-    getProjects(),
-  ]);
+  const [t, projects] = await Promise.all([getTranslations('projects'), getProjects()]);
 
-  const DirectionalArrow =
-    resolvedLocale === 'ar' ? ArrowLeft : ArrowRight;
+  const DirectionalArrow = resolvedLocale === 'ar' ? ArrowLeft : ArrowRight;
 
   return (
     <section className="section-space pt-[calc(var(--header-height)+var(--section-py))]">
@@ -57,7 +49,7 @@ export default async function ProjectsPage({
           {projects.map((project) => (
             <li key={project.id} className="py-6">
               <Link
-                href={`/projects/${project.slug}`}
+                href={`${ROUTES.PROJECTS}/${project.slug}`}
                 className="group flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
               >
                 <div>
