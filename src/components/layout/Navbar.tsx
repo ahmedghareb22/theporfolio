@@ -2,7 +2,7 @@
 
 import { Menu, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { LanguageSwitcher, ThemeToggle } from '@/components/ui';
 import { useEscapeKey, useScrolled } from '@/hooks';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -14,7 +14,36 @@ export function Navbar() {
   const t = useTranslations();
   const pathname = usePathname();
   const scrolled = useScrolled();
+  const headerRef = useRef<HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const writeHeight = (height: number) => {
+      const px = height > 0 ? Math.round(height) : 72;
+      root.style.setProperty('--site-header-h', `${px}px`);
+    };
+
+    writeHeight(el.getBoundingClientRect().height);
+
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver((entries) => {
+            const nextHeight =
+              entries[0]?.borderBoxSize?.[0]?.blockSize ??
+              el.getBoundingClientRect().height;
+            writeHeight(nextHeight);
+          })
+        : null;
+    observer?.observe(el);
+
+    return () => {
+      observer?.disconnect();
+      root.style.removeProperty('--site-header-h');
+    };
+  }, []);
 
   const closeMobile = useCallback(() => {
     setMobileOpen(false);
@@ -48,6 +77,7 @@ export function Navbar() {
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         'fixed inset-x-0 top-0 z-40 transition-colors duration-200',
         scrolled || mobileOpen

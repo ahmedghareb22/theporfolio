@@ -1,5 +1,5 @@
 import { PARTICLES_CONFIG } from '../particles.config';
-import { createSeededRandom } from '../seeded-random';
+import { createSeededRandom, shufflePointTriplets } from '../seeded-random';
 import { fitAndPositionComputer } from './computerFit';
 import { CRT_MONITOR_GEOMETRY as G } from './computerGeometry';
 import { buildComputerMesh } from './computerMesh';
@@ -213,6 +213,14 @@ export function computerTarget(ctx: TargetGenerationContext): Float32Array {
   const baseTopY = (mesh.baseTopFace.corners[0]?.[1] ?? 0) + G.base.topOutlineLift;
   roundedRectOutline({ count: bnOutlineCount, cx: 0, cy: G.base.centerZ, width: G.base.width, height: G.base.depth, radius: G.base.topCornerRadius, rings: G.base.topOutlineRings, ringOffset: G.base.topOutlineOffset, rand, emit: (x, z) => writeLocal([x, baseTopY, z]) });
 
-  fitAndPositionComputer(output, count, bounds, aspect);
+  fitAndPositionComputer(
+    output,
+    count,
+    bounds,
+    aspect,
+    ctx.headerHeightPx,
+    ctx.viewportHeightPx
+  );
+  shufflePointTriplets(output, count, seed ^ 0x51a7f00d);
   return output;
 }

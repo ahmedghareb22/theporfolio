@@ -1,5 +1,6 @@
 import { PARTICLES_CONFIG } from '../particles.config';
 import { createSeededRandom, hashString } from '../seeded-random';
+import { computeHeaderInsetWorld } from './headerInset';
 import type { TargetGenerationContext } from '../particles.types';
 
 export type TextTargetErrorCode = 'CANVAS_UNAVAILABLE' | 'EMPTY_SAMPLE';
@@ -161,11 +162,22 @@ export function textTarget(ctxData: TargetGenerationContext): Float32Array {
   const centerX = (minX + maxX) * 0.5;
   const centerY = (minY + maxY) * 0.5;
 
+  const headerInsetWorld =
+    ctxData.headerHeightPx !== undefined && ctxData.viewportHeightPx !== undefined
+      ? computeHeaderInsetWorld(
+          ctxData.headerHeightPx,
+          ctxData.viewportHeightPx,
+          bounds.height
+        )
+      : 0;
+  const availableHeight = Math.max(0.5, bounds.height - headerInsetWorld);
+  const centerYOffset = -headerInsetWorld * 0.5;
+
   const widthFill =
     aspect < cfg.wrapAspectThreshold ? cfg.mobileWidthFill : cfg.desktopWidthFill;
   const worldScale = Math.min(
     (bounds.width * widthFill) / spanX,
-    (bounds.height * cfg.maxHeightFill) / spanY
+    (availableHeight * cfg.maxHeightFill) / spanY
   );
 
   const rand = createSeededRandom(seed ^ hashString(`${locale}:${text}`));
@@ -177,7 +189,7 @@ export function textTarget(ctxData: TargetGenerationContext): Float32Array {
     const outIdx = i * 3;
     output[outIdx] = (px + (rand() - 0.5) * cfg.pixelJitter - centerX) * worldScale;
     output[outIdx + 1] =
-      -(py + (rand() - 0.5) * cfg.pixelJitter - centerY) * worldScale;
+      -(py + (rand() - 0.5) * cfg.pixelJitter - centerY) * worldScale + centerYOffset;
     output[outIdx + 2] = (rand() - 0.5) * cfg.depthJitter;
   }
 

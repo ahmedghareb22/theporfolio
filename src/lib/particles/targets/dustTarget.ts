@@ -1,5 +1,6 @@
 import { PARTICLES_CONFIG } from '../particles.config';
 import { createSeededRandom } from '../seeded-random';
+import { computeHeaderInsetWorld } from './headerInset';
 import type { WorldBounds } from '../particles.types';
 
 /**
@@ -9,14 +10,21 @@ import type { WorldBounds } from '../particles.types';
 export function dustTarget(
   count: number,
   seed: number,
-  bounds: WorldBounds
+  bounds: WorldBounds,
+  headerHeightPx?: number,
+  viewportHeightPx?: number
 ): Float32Array {
   const output = new Float32Array(count * 3);
   const cfg = PARTICLES_CONFIG.dust;
   const rand = createSeededRandom(seed ^ 0x9e3779b9);
 
+  const headerInsetWorld =
+    headerHeightPx !== undefined && viewportHeightPx !== undefined
+      ? computeHeaderInsetWorld(headerHeightPx, viewportHeightPx, bounds.height)
+      : 0;
+  const centerYOffset = -headerInsetWorld * 0.5;
   const halfW = bounds.width * cfg.spreadX * 0.5;
-  const halfH = bounds.height * cfg.spreadY * 0.5;
+  const halfH = Math.max(0.5, bounds.height - headerInsetWorld) * cfg.spreadY * 0.5;
   const halfD = cfg.depthRange * cfg.spreadZ * 0.5;
 
   for (let i = 0; i < count; i += 1) {
@@ -41,7 +49,7 @@ export function dustTarget(
 
     const outIdx = i * 3;
     output[outIdx] = x;
-    output[outIdx + 1] = y;
+    output[outIdx + 1] = y + centerYOffset;
     output[outIdx + 2] = z;
   }
 

@@ -1,16 +1,19 @@
 import { PARTICLES_CONFIG } from '../particles.config';
+import { computeHeaderInsetWorld } from './headerInset';
 import type { WorldBounds } from '../particles.types';
 
 /**
  * Centers a pre-rotated 3D point buffer horizontally, shifts it vertically to
- * `computerCenterY`, and uniformly scales it so its projected bounding box under
- * maximum pointer sway + idle drift fits strictly inside viewport margins.
+ * `computerCenterY` inside the viewport band below the fixed header, and scales
+ * it so its projected bounding box under max sway + drift stays clear.
  */
 export function fitAndPositionComputer(
   buffer: Float32Array,
   count: number,
   bounds: WorldBounds,
-  aspect: number
+  aspect: number,
+  headerHeightPx?: number,
+  viewportHeightPx?: number
 ): void {
   let minX = Infinity;
   let maxX = -Infinity;
@@ -71,10 +74,15 @@ export function fitAndPositionComputer(
     return [pMaxX * 2, pMaxY * 2];
   };
 
+  const headerInsetWorld =
+    headerHeightPx !== undefined && viewportHeightPx !== undefined
+      ? computeHeaderInsetWorld(headerHeightPx, viewportHeightPx, bounds.height)
+      : 0;
+  const availableH = Math.max(0.5, bounds.height - headerInsetWorld);
   const fit = PARTICLES_CONFIG.computerFit;
   const isMobile = aspect < fit.mobileAspectThreshold;
   const targetW = bounds.width * (isMobile ? fit.mobileWidth : fit.desktopWidth);
-  const targetH = bounds.height * (isMobile ? fit.mobileHeight : fit.desktopHeight);
+  const targetH = availableH * (isMobile ? fit.mobileHeight : fit.desktopHeight);
 
   let scale = 1;
   for (let pass = 0; pass < 3; pass += 1) {
@@ -82,7 +90,11 @@ export function fitAndPositionComputer(
     scale *= Math.min(targetW / Math.max(1e-4, projW), targetH / Math.max(1e-4, projH));
   }
 
-  const centerYOffset = bounds.height * (0.5 - PARTICLES_CONFIG.computerCenterY);
+  const maxAllowedTop = bounds.height * 0.5 - headerInsetWorld;
+  const [, projFinalH] = measureProjected(scale);
+  const rawCenterY =
+    bounds.height * (0.5 - PARTICLES_CONFIG.computerCenterY) - headerInsetWorld * 0.5;
+  const centerYOffset = Math.min(rawCenterY, maxAllowedTop - projFinalH * 0.5);
   for (let i = 0; i < count; i += 1) {
     const idx = i * 3;
     buffer[idx] = ((buffer[idx] ?? 0) - midX) * scale;

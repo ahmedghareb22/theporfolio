@@ -67,6 +67,11 @@ export class ParticleSystem {
   private pointerSpeedCurrent = 0;
   private targetOpacity: number;
   private currentOpacity: number;
+  private sceneOpacityTarget = 1;
+  private sceneOpacityCurrent = 1;
+  private basePointSize: number;
+  private sizeScaleTarget = 1;
+  private sizeScaleCurrent = 1;
   private elapsedTime = 0;
   private rotationX = 0;
   private rotationY = 0;
@@ -142,6 +147,7 @@ export class ParticleSystem {
       width: this.width,
       pointer: this.pointerCurrent,
     });
+    this.basePointSize = resolvePointSize(this.width);
     this.material = created.material;
     this.currentColor = created.currentColor;
     this.targetColor.copy(this.currentColor);
@@ -208,7 +214,9 @@ export class ParticleSystem {
     progress: number,
     noiseMultiplier = 1,
     rotationSpeedY = 0,
-    tiltWeight = 0
+    tiltWeight = 0,
+    sceneOpacity = 1,
+    sizeScale = 1
   ): void {
     if (this.disposed) return;
     const { uProgress, uNoiseMultiplier } = this.material.uniforms;
@@ -216,6 +224,8 @@ export class ParticleSystem {
     if (uNoiseMultiplier) uNoiseMultiplier.value = noiseMultiplier;
     this.rotationSpeedY = rotationSpeedY;
     this.tiltWeight = clamp01(tiltWeight);
+    this.sceneOpacityTarget = clamp01(sceneOpacity);
+    this.sizeScaleTarget = Math.max(0.25, sizeScale);
   }
 
   setPointer(ndcX: number, ndcY: number, active: boolean): void {
@@ -258,8 +268,9 @@ export class ParticleSystem {
     this.camera.aspect = this.width / this.height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(this.width, this.height, false);
+    this.basePointSize = resolvePointSize(this.width);
     if (this.material.uniforms.uSize)
-      this.material.uniforms.uSize.value = resolvePointSize(this.width);
+      this.material.uniforms.uSize.value = this.basePointSize * this.sizeScaleCurrent;
   }
 
   render(deltaSeconds: number): void {
@@ -314,22 +325,24 @@ export class ParticleSystem {
     this.pointerActiveCurrent +=
       (this.pointerActiveTarget - this.pointerActiveCurrent) *
       (1 - Math.exp(-motion.pointerFadeSpeed * dt));
-    this.currentColor.lerp(
-      this.targetColor,
-      1 - Math.exp(-appearance.themeLerpSpeed * dt)
-    );
-    this.currentOpacity +=
-      (this.targetOpacity - this.currentOpacity) *
-      (1 - Math.exp(-appearance.themeLerpSpeed * dt));
+    const themeBlend = 1 - Math.exp(-appearance.themeLerpSpeed * dt);
+    this.currentColor.lerp(this.targetColor, themeBlend);
+    this.currentOpacity += (this.targetOpacity - this.currentOpacity) * themeBlend;
+    this.sceneOpacityCurrent +=
+      (this.sceneOpacityTarget - this.sceneOpacityCurrent) *
+      (1 - Math.exp(-8 * dt));
+    this.sizeScaleCurrent +=
+      (this.sizeScaleTarget - this.sizeScaleCurrent) * (1 - Math.exp(-8 * dt));
 
-    const { uTime, uRotateX, uRotateY, uPointerActive, uPointerSpeed, uOpacity } =
+    const { uTime, uRotateX, uRotateY, uPointerActive, uPointerSpeed, uOpacity, uSize } =
       this.material.uniforms;
     if (uTime) uTime.value = this.elapsedTime;
     if (uRotateX) uRotateX.value = this.rotationX;
     if (uRotateY) uRotateY.value = this.rotationY;
     if (uPointerActive) uPointerActive.value = this.pointerActiveCurrent;
     if (uPointerSpeed) uPointerSpeed.value = this.pointerSpeedCurrent;
-    if (uOpacity) uOpacity.value = this.currentOpacity;
+    if (uOpacity) uOpacity.value = this.currentOpacity * this.sceneOpacityCurrent;
+    if (uSize) uSize.value = this.basePointSize * this.sizeScaleCurrent;
 
     this.renderer.render(this.scene, this.camera);
   }

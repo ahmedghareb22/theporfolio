@@ -63,14 +63,15 @@ export const PARTICLES_CONFIG = {
     dustNoiseBoost: 2.2,
     morphSpread: 0.32,
     morphDepthArc: 0.55,
-    pointerRadius: 0.47,
-    pointerMaxDisplacement: 0.16,
-    pointerStrength: 0.28,
-    pointerSwirl: 0.24,
-    pointerSpeedSmoothing: 7.5,
-    pointerSpeedReference: 6.0,
-    pointerLerpSpeed: 9.5,
-    pointerFadeSpeed: 5.5,
+    pointerRadius: 0.95,
+    pointerMaxDisplacement: 0.42,
+    pointerStrength: 0.34,
+    pointerSwirl: 0.14,
+    pointerSizeBoost: 0.38,
+    pointerSpeedSmoothing: 6.5,
+    pointerSpeedReference: 5.5,
+    pointerLerpSpeed: 8.5,
+    pointerFadeSpeed: 4.2,
     maxDeltaS: 0.05,
   },
 
@@ -138,12 +139,77 @@ export const PARTICLES_CONFIG = {
     tiltLerpSpeed: 4.0,
   },
 
-  /** ScrollTrigger pin and resize choreography */
+  /** Fixed site header clearance applied across hero scene layouts */
+  heroHeaderFallbackPx: 72,
+  heroHeaderGapRatio: 0.03,
+  defaultViewportHeightPx: 900,
+
+  /** SVG path rasterization for logo targets (fill-only at high res for hole clarity) */
+  svgLogo: {
+    canvasSize: 512,
+    paddingRatio: 0.06,
+    alphaThreshold: 128,
+    minFilledPixels: 64,
+    pixelJitter: 0.35,
+    depthJitter: 0.015,
+  },
+
+  /** Custom rounded-square knocked-out badge logos (e.g. GSAP "GS") */
+  badge: {
+    cornerRadiusRatio: 0.12,
+    letterHeightRatio: 0.45,
+    fontWeight: 800,
+    maxWidthRatio: 0.78,
+  },
+
+  /** Combined skills constellation sampling, sizing, and staggered-grid layout */
+  skillContourRatio: 0.55,
+  skillMinPointShare: 0.03,
+  skillPointSizeScale: 0.85,
+  skillTierWeights: {
+    core: 1.0,
+    secondary: 0.9,
+  },
+  skillMinGapRatio: 0.55,
+  layoutJitter: 0.12,
+  stack: {
+    safeMargin: 0.08,
+    bottomCaptionZone: 0.16,
+    labelGapRatio: 0.028,
+    desktopCols: 4,
+    desktopRows: 3,
+    desktopCoreSize: 0.13,
+    desktopSecondarySize: 0.1,
+    mobileCols: 3,
+    mobileRows: 4,
+    mobileCoreSize: 0.095,
+    mobileSecondarySize: 0.075,
+    mobileAspectThreshold: 0.9,
+    staggerFraction: 0.5,
+    relaxIterations: 48,
+    relaxPushFactor: 0.55,
+    minScaleFactor: 0.8,
+    shrinkStep: 0.96,
+    shrinkAttempts: 8,
+    noiseMultiplier: 0.42,
+  },
+
+  /** Final disperse & fade-out handoff scene into #projects */
+  handoff: {
+    noiseMultiplier: 2.6,
+  },
+
+  /** ScrollTrigger pin and resize choreography (total derived from scene list) */
   scroll: {
-    /** Total scroll container height in viewport units (100svh + 400svh travel) */
-    totalScrollVh: 500,
+    nameVh: 160,
+    dustVh: 160,
+    computerVh: 180,
+    dust2Vh: 60,
+    stackVh: 100,
+    handoffVh: 50,
     scrubSmoothing: 0.6,
     resizeDebounceMs: 180,
+    captionAnnounceDebounceMs: 240,
   },
 
   /** Adaptive quality degradation thresholds */

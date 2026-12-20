@@ -37,7 +37,10 @@
       "nameSceneLabel": "{name} — {role}",
       "dustCaption": "كل شيء يبدأ من تفاصيل صغيرة.",
       "sphereCaption": "وأنا أجمعها في نظام واحد.",
-      "fallbackLabel": "عرض تفاعلي بالجسيمات"
+      "dust2Caption": "باستخدام أحدث تقنيات البرمجة.",
+      "stackCaption": "أدواتي.",
+      "fallbackLabel": "عرض تفاعلي بالجسيمات",
+      "skillsSrHeading": "التقنيات الأساسية"
     },
     "sections": {
       "hero": {

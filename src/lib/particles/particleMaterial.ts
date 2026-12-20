@@ -54,6 +54,7 @@ export function createParticleMaterial(options: ParticleMaterialOptions): {
       uPointerMaxDisplacement: { value: mCfg.pointerMaxDisplacement },
       uPointerStrength: { value: mCfg.pointerStrength },
       uPointerSwirl: { value: mCfg.pointerSwirl },
+      uPointerSizeBoost: { value: mCfg.pointerSizeBoost },
       uSize: { value: resolvePointSize(options.width) },
       uSizeVariance: { value: aCfg.sizeRandomVariance },
       uMinPointSize: { value: aCfg.minPointSizePx },

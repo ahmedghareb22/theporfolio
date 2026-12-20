@@ -1,8 +1,10 @@
 import { computerTarget } from './computerTarget';
 import { dustTarget } from './dustTarget';
+import { skillsConstellationTarget } from './skillsConstellationTarget';
 import { textTarget } from './textTarget';
 import { PARTICLES_CONFIG } from '../particles.config';
 import { getViewportBucket } from '../seeded-random';
+import { getSkillListSignature, SKILL_LOGOS, type SkillLogoItem } from '../skills.config';
 import type {
   TargetGenerationContext,
   TargetProviderId,
@@ -19,6 +21,11 @@ export interface TargetSetParams {
   heightPx: number;
   count: number;
   bounds: WorldBounds;
+  skills?: readonly SkillLogoItem[];
+  headerHeightPx?: number;
+  viewportHeightPx?: number;
+  badgeFontFamily?: string;
+  badgeFontVerified?: boolean;
 }
 
 const targetCache = new Map<string, Float32Array>();
@@ -31,8 +38,17 @@ function buildCacheKey(
   const bucket = getViewportBucket(params.widthPx);
   const roundedAspect = aspect.toFixed(2);
   const boundsKey = `${params.bounds.width.toFixed(2)}x${params.bounds.height.toFixed(2)}x${params.bounds.depth.toFixed(2)}`;
-  const textKey = targetId === 'text' ? `${params.text}|${params.fontFamily}` : 'static';
-  return `${targetId}|${params.locale}|${bucket}|${roundedAspect}|${boundsKey}|${params.count}|${textKey}`;
+  const headerH = Math.round(params.headerHeightPx ?? PARTICLES_CONFIG.heroHeaderFallbackPx);
+  const viewportH = Math.round(params.viewportHeightPx ?? params.heightPx);
+  let variantKey = 'static';
+  if (targetId === 'text') {
+    variantKey = `${params.text}|${params.fontFamily}`;
+  } else if (targetId === 'skillsConstellation') {
+    const activeSkills = params.skills ?? SKILL_LOGOS;
+    const badgeFont = params.badgeFontFamily ?? params.fontFamily;
+    variantKey = `skills:${getSkillListSignature(activeSkills)}|${badgeFont}`;
+  }
+  return `${targetId}|${params.locale}|${bucket}|${roundedAspect}|${boundsKey}|h${headerH}|vh${viewportH}|${params.count}|${variantKey}`;
 }
 
 export function getOrCreateTarget(
@@ -41,13 +57,19 @@ export function getOrCreateTarget(
 ): Float32Array {
   const aspect = params.heightPx > 0 ? params.widthPx / params.heightPx : 16 / 9;
   const key = buildCacheKey(targetId, params, aspect);
-  const canCacheText = targetId !== 'text' || params.fontVerified;
+  const activeSkills = params.skills ?? SKILL_LOGOS;
+  const hasBadge = activeSkills.some((s) => s.kind === 'badge');
+  const canCache =
+    (targetId !== 'text' || params.fontVerified) &&
+    (targetId !== 'skillsConstellation' || !hasBadge || Boolean(params.badgeFontVerified));
 
-  if (canCacheText) {
+  if (canCache) {
     const cached = targetCache.get(key);
     if (cached) return cached;
   }
 
+  const headerHeightPx = params.headerHeightPx ?? PARTICLES_CONFIG.heroHeaderFallbackPx;
+  const viewportHeightPx = params.viewportHeightPx ?? params.heightPx;
   const ctx: TargetGenerationContext = {
     count: params.count,
     seed: PARTICLES_CONFIG.seed,
@@ -56,6 +78,11 @@ export function getOrCreateTarget(
     text: params.text,
     fontFamily: params.fontFamily,
     aspect,
+    skills: activeSkills,
+    headerHeightPx,
+    viewportHeightPx,
+    badgeFontFamily: params.badgeFontFamily ?? params.fontFamily,
+    badgeFontVerified: Boolean(params.badgeFontVerified),
   };
 
   let generated: Float32Array;
@@ -64,14 +91,17 @@ export function getOrCreateTarget(
       generated = textTarget(ctx);
       break;
     case 'dust':
-      generated = dustTarget(ctx.count, ctx.seed, ctx.bounds);
+      generated = dustTarget(ctx.count, ctx.seed, ctx.bounds, headerHeightPx, viewportHeightPx);
       break;
     case 'computer':
       generated = computerTarget(ctx);
       break;
+    case 'skillsConstellation':
+      generated = skillsConstellationTarget(ctx);
+      break;
   }
 
-  if (canCacheText && generated.length === params.count * 3 && generated.length > 0) {
+  if (canCache && generated.length === params.count * 3 && generated.length > 0) {
     targetCache.set(key, generated);
   }
   return generated;
@@ -83,11 +113,9 @@ export function getOrCreateTargetMap(
 ): Record<TargetProviderId, Float32Array> {
   const uniqueIds = new Set(targetIds);
   const map = {} as Record<TargetProviderId, Float32Array>;
-
   for (const id of uniqueIds) {
     map[id] = getOrCreateTarget(id, params);
   }
-
   return map;
 }
 

@@ -5,6 +5,7 @@ import { mockServices } from '@/data/services';
 import { mockSiteSettings } from '@/data/settings';
 import { mockSkills } from '@/data/skills';
 import { mockTestimonials } from '@/data/testimonials';
+import { SKILL_LOGOS, type SkillLogoItem } from '@/lib/particles/skills.config';
 import type {
   Experience,
   Locale,
@@ -39,6 +40,11 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
 
 export async function getSkills(): Promise<Skill[]> {
   return [...mockSkills].sort((a, b) => a.order - b.order);
+}
+
+/** Hero particle skill logos (Phase 0: static config -> Phase 1+: Supabase table). */
+export async function getSkillLogos(): Promise<SkillLogoItem[]> {
+  return [...SKILL_LOGOS];
 }
 
 export async function getSkillsByCategory(): Promise<Record<SkillCategory, Skill[]>> {

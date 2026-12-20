@@ -64,6 +64,7 @@ export default function HeroCanvas({ copy, locale }: HeroCanvasProps) {
         count: getParticleCountForTier(capability.tier),
         isDark: isDarkRef.current,
         isSoftwareGl: capability.isSoftwareGl,
+        skills: copy.skills,
         onError: () => {
           if (!cancelled) setFailed(true);
         },
@@ -83,7 +84,7 @@ export default function HeroCanvas({ copy, locale }: HeroCanvasProps) {
         cancelled = true;
       };
     }
-  }, [shouldFallback, capability.isSoftwareGl, capability.tier, copy.name, locale]);
+  }, [shouldFallback, capability.isSoftwareGl, capability.tier, copy.name, copy.skills, locale]);
 
   return (
     <div

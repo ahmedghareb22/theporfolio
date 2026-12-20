@@ -1,18 +1,26 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  getOrCreateTargetMap,
-  PARTICLE_SCENES,
+  buildParticleScenes,
+  computeSkillConstellationLayout,
+  getOrCreateTarget,
+  getTotalScrollVh,
   PARTICLES_CONFIG,
   ParticleSystem,
+  readSiteHeaderHeightPx,
   resolveLocaleFontFamily,
   resolveSceneMorph,
   waitForLocaleFont,
+  type SkillLogoItem,
+  type TargetProviderId,
 } from '@/lib/particles';
 import {
   collectHeroOverlay,
   createAdaptiveMonitor,
+  disposeHeroOverlay,
+  positionStackLabels,
   scheduleAfterDraw,
+  scheduleIdleTask,
   updateHeroOverlay,
 } from './heroRuntime';
 import type { Locale } from '@/types';
@@ -27,6 +35,7 @@ export interface MountHeroControllerOptions {
   count: number;
   isDark: boolean;
   isSoftwareGl: boolean;
+  skills: readonly SkillLogoItem[];
   onError: () => void;
 }
 
@@ -36,28 +45,32 @@ export interface HeroControllerHandle {
 }
 
 /**
- * Mounts the WebGL particle hero lifecycle (engine, ScrollTrigger pin,
- * passive pointer/touch events, resize/visibility observers, adaptive quality).
- * Returns a strict-mode-safe cleanup handle.
+ * Mounts the WebGL particle hero lifecycle (engine, dynamic ScrollTrigger pin,
+ * idle target pre-building, passive pointer/touch events, resize/visibility observers).
  */
 export function mountHeroController(
   options: MountHeroControllerOptions
 ): HeroControllerHandle {
-  const { stage, host, locale, name, count, isDark, isSoftwareGl, onError } = options;
+  const { stage, host, locale, name, count, isDark, isSoftwareGl, skills, onError } =
+    options;
+  const scenes = buildParticleScenes();
+  const providerTargets = new Map<TargetProviderId, Float32Array>();
 
   let disposed = false;
   let rafId = 0;
   let cancelAfterDraw: (() => void) | null = null;
+  let cancelIdle: (() => void) | null = null;
   let resizeTimer = 0;
   let isVisible = true;
   let isTabActive = !document.hidden;
   let lastTime = performance.now();
   let progress = 0;
   let revealed = false;
+  let targetsReady = false;
+  let cachedParams: Parameters<typeof getOrCreateTarget>[1] | null = null;
 
-  const targetIds = PARTICLE_SCENES.map((scene) => scene.targetProvider);
   const overlay = collectHeroOverlay(stage);
-  updateHeroOverlay(overlay, 0);
+  updateHeroOverlay(overlay, scenes, 0);
 
   const system = new ParticleSystem({
     container: host,
@@ -69,45 +82,110 @@ export function mountHeroController(
     },
   });
 
-  let targets = {} as Record<string, Float32Array>;
-  let targetsReady = false;
+  const ensureProviderTarget = (targetId: TargetProviderId): Float32Array | null => {
+    const existing = providerTargets.get(targetId);
+    if (existing) return existing;
+    if (!cachedParams) return null;
+    try {
+      const built = getOrCreateTarget(targetId, cachedParams);
+      providerTargets.set(targetId, built);
+      return built;
+    } catch {
+      if (!disposed) onError();
+      return null;
+    }
+  };
 
   const applySceneProgress = (nextProgress: number) => {
     progress = nextProgress;
-    updateHeroOverlay(overlay, progress);
+    updateHeroOverlay(overlay, scenes, progress);
     if (!targetsReady) return;
 
-    const resolved = resolveSceneMorph(progress, PARTICLE_SCENES);
-    const fromBuffer = targets[resolved.fromScene.targetProvider];
-    const toBuffer = targets[resolved.toScene.targetProvider];
+    const resolved = resolveSceneMorph(progress, scenes);
+    const fromBuffer = ensureProviderTarget(resolved.fromScene.targetProvider);
+    const toBuffer = ensureProviderTarget(resolved.toScene.targetProvider);
     if (fromBuffer && toBuffer) {
       system.setTargets(fromBuffer, toBuffer);
       system.setProgress(
         resolved.morphT,
         resolved.noiseMultiplier,
         resolved.rotationSpeedY,
-        resolved.tiltWeight
+        resolved.tiltWeight,
+        resolved.opacity,
+        resolved.sizeScale
       );
     }
   };
 
+  const scheduleStackPrebuild = () => {
+    cancelIdle?.();
+    cancelIdle = null;
+    if (disposed || providerTargets.has('skillsConstellation')) return;
+    cancelIdle = scheduleIdleTask(() => {
+      cancelIdle = null;
+      if (disposed) return;
+      ensureProviderTarget('skillsConstellation');
+    });
+  };
+
   const buildTargets = async () => {
     const fontFamily = resolveLocaleFontFamily(locale);
-    const fontVerified = await waitForLocaleFont(locale, fontFamily, name);
+    const badgeFontFamily = resolveLocaleFontFamily('en');
+    const badgeSampleText = skills
+      .filter((s) => s.kind === 'badge')
+      .map((s) => s.badgeText)
+      .join('');
+    const [fontVerified, badgeFontVerified] = await Promise.all([
+      waitForLocaleFont(locale, fontFamily, name),
+      badgeSampleText.length > 0
+        ? waitForLocaleFont('en', badgeFontFamily, badgeSampleText)
+        : Promise.resolve(true),
+    ]);
     if (disposed) return;
 
-    targets = getOrCreateTargetMap(targetIds, {
+    const widthPx = stage.clientWidth || window.innerWidth;
+    const heightPx = stage.clientHeight || window.innerHeight;
+    const headerHeightPx = readSiteHeaderHeightPx();
+    const aspect = heightPx > 0 ? widthPx / heightPx : 16 / 9;
+    const bounds = system.getWorldBounds();
+
+    providerTargets.clear();
+    cachedParams = {
       locale,
       text: name,
       fontFamily,
       fontVerified,
-      widthPx: stage.clientWidth || window.innerWidth,
-      heightPx: stage.clientHeight || window.innerHeight,
+      widthPx,
+      heightPx,
       count,
-      bounds: system.getWorldBounds(),
-    });
+      bounds,
+      skills,
+      headerHeightPx,
+      viewportHeightPx: heightPx,
+      badgeFontFamily,
+      badgeFontVerified,
+    };
+
+    positionStackLabels(
+      overlay,
+      computeSkillConstellationLayout(
+        skills,
+        bounds,
+        aspect,
+        PARTICLES_CONFIG.seed,
+        headerHeightPx,
+        heightPx
+      )
+    );
+
+    const eagerTargets: readonly TargetProviderId[] = ['text', 'dust', 'computer'];
+    for (const targetId of eagerTargets) {
+      ensureProviderTarget(targetId);
+    }
+    if (disposed) return;
     targetsReady = true;
     applySceneProgress(progress);
+    scheduleStackPrebuild();
   };
 
   const adaptive = createAdaptiveMonitor(() => {
@@ -124,7 +202,6 @@ export function mountHeroController(
 
   const renderTick = (now: number) => {
     if (disposed || !isVisible || !isTabActive) return;
-
     const rawMs = now - lastTime;
     lastTime = now;
     adaptive.sample(rawMs);
@@ -139,9 +216,7 @@ export function mountHeroController(
       cancelAfterDraw?.();
       cancelAfterDraw = scheduleAfterDraw(system.getRenderer().getContext(), () => {
         cancelAfterDraw = null;
-        if (!disposed && isVisible && isTabActive) {
-          rafId = requestAnimationFrame(renderTick);
-        }
+        if (!disposed && isVisible && isTabActive) rafId = requestAnimationFrame(renderTick);
       });
     } else {
       rafId = requestAnimationFrame(renderTick);
@@ -156,7 +231,7 @@ export function mountHeroController(
     rafId = requestAnimationFrame(renderTick);
   };
 
-  const scrollTravelPercent = PARTICLES_CONFIG.scroll.totalScrollVh - 100;
+  const scrollTravelPercent = Math.max(100, getTotalScrollVh(scenes) - 100);
   const scrollTrigger = ScrollTrigger.create({
     trigger: stage,
     start: 'top top',
@@ -172,13 +247,8 @@ export function mountHeroController(
   const handlePointer = (clientX: number, clientY: number) => {
     const rect = stage.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-    system.setPointer(
-      ((clientX - rect.left) / rect.width) * 2 - 1,
-      -(((clientY - rect.top) / rect.height) * 2 - 1),
-      true
-    );
+    system.setPointer(((clientX - rect.left) / rect.width) * 2 - 1, -(((clientY - rect.top) / rect.height) * 2 - 1), true);
   };
-
   const onPointerMove = (e: PointerEvent) => handlePointer(e.clientX, e.clientY);
   const onPointerLeave = () => system.setPointer(0, 0, false);
   const onTouchMove = (e: TouchEvent) => {
@@ -193,58 +263,40 @@ export function mountHeroController(
   stage.addEventListener('touchcancel', onPointerLeave, { passive: true });
 
   const resizeObserver = new ResizeObserver(() => {
-    system.resize(
-      stage.clientWidth || window.innerWidth,
-      stage.clientHeight || window.innerHeight
-    );
+    system.resize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight);
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
       void buildTargets()
-        .then(() => {
-          if (!disposed) ScrollTrigger.refresh();
-        })
-        .catch(() => {
-          if (!disposed) onError();
-        });
+        .then(() => { if (!disposed) ScrollTrigger.refresh(); })
+        .catch(() => { if (!disposed) onError(); });
     }, PARTICLES_CONFIG.scroll.resizeDebounceMs);
   });
   resizeObserver.observe(stage);
 
-  const io = new IntersectionObserver(
-    (entries) => {
-      isVisible = entries[0]?.isIntersecting ?? true;
-      if (isVisible) startLoop();
-      else stopLoop();
-    },
-    { threshold: 0.01 }
-  );
+  const io = new IntersectionObserver((entries) => {
+    isVisible = entries[0]?.isIntersecting ?? true;
+    if (isVisible) startLoop(); else stopLoop();
+  }, { threshold: 0.01 });
   io.observe(stage);
 
   const onVisibilityChange = () => {
     isTabActive = !document.hidden;
-    if (isTabActive) startLoop();
-    else stopLoop();
+    if (isTabActive) startLoop(); else stopLoop();
   };
   document.addEventListener('visibilitychange', onVisibilityChange);
 
   void buildTargets()
-    .then(() => {
-      if (!disposed) {
-        ScrollTrigger.refresh();
-        startLoop();
-      }
-    })
-    .catch(() => {
-      if (!disposed) onError();
-    });
+    .then(() => { if (!disposed) { ScrollTrigger.refresh(); startLoop(); } })
+    .catch(() => { if (!disposed) onError(); });
 
   return {
-    setTheme(nextIsDark: boolean) {
-      system.setTheme(nextIsDark);
-    },
+    setTheme(nextIsDark: boolean) { system.setTheme(nextIsDark); },
     dispose() {
       disposed = true;
       stopLoop();
+      cancelIdle?.();
+      cancelIdle = null;
+      disposeHeroOverlay(overlay);
       window.clearTimeout(resizeTimer);
       stage.setAttribute('data-hero-ready', 'false');
       scrollTrigger.kill();

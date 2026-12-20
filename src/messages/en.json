@@ -37,7 +37,10 @@
       "nameSceneLabel": "{name} — {role}",
       "dustCaption": "Everything starts as tiny pieces.",
       "sphereCaption": "I put them together.",
-      "fallbackLabel": "Interactive particle portrait"
+      "dust2Caption": "Using the latest programming technologies.",
+      "stackCaption": "My tools.",
+      "fallbackLabel": "Interactive particle portrait",
+      "skillsSrHeading": "Core technologies"
     },
     "sections": {
       "hero": {

@@ -17,6 +17,7 @@ uniform float uPointerRadius;
 uniform float uPointerMaxDisplacement;
 uniform float uPointerStrength;
 uniform float uPointerSwirl;
+uniform float uPointerSizeBoost;
 uniform float uSize;
 uniform float uSizeVariance;
 uniform float uMinPointSize;
@@ -158,24 +159,27 @@ void main() {
   vec3 drift = vec3(nx, ny, nz) * (uNoiseAmplitude * uNoiseMultiplier);
   pos += drift;
 
-  // Subtle speed-scaled cursor nudge with tangential swirl and capped displacement
+  // Organic omnidirectional scatter & puff under the cursor (no empty radial hole)
   vec2 toParticle = pos.xy - uPointer;
   float dist = length(toParticle);
   float influence = (1.0 - smoothstep(0.0, uPointerRadius, dist)) * uPointerActive;
+  float hoverFalloff = 0.0;
   if (influence > 0.001) {
-    float falloff = influence * influence;
-    float speedScale = mix(0.15, 1.0, clamp(uPointerSpeed, 0.0, 1.0));
-    vec2 radial = dist > 0.0001 ? toParticle / dist : vec2(aRandom.y - 0.5, aRandom.z - 0.5);
-    vec2 tangent = vec2(-radial.y, radial.x);
-    float swirlDir = aRandom.x > 0.5 ? 1.0 : -1.0;
-    vec2 offset = (radial * uPointerStrength * 0.55 + tangent * uPointerSwirl * swirlDir) * falloff * speedScale;
+    hoverFalloff = influence * influence;
+    float speedBoost = mix(0.62, 1.35, clamp(uPointerSpeed, 0.0, 1.0));
+    float angle = aRandom.x * 6.2831853 + aRandom.y * 2.0 + sin(uTime * 1.4 + aRandom.z * 6.2831853) * 0.35;
+    vec2 randDir = vec2(cos(angle), sin(angle));
+    float randMag = mix(0.28, 1.0, aRandom.z);
+    vec2 turb = vec2(nx, ny) * uPointerSwirl * 1.8;
+    vec2 gentleDrift = dist > 0.0001 ? (toParticle / dist) * (uPointerSwirl * 0.32 * aRandom.y) : vec2(0.0);
+    vec2 offset = (randDir * uPointerStrength * randMag + turb + gentleDrift) * hoverFalloff * speedBoost;
     float offsetLen = length(offset);
     if (offsetLen > uPointerMaxDisplacement) {
       offset *= uPointerMaxDisplacement / offsetLen;
       offsetLen = uPointerMaxDisplacement;
     }
     pos.xy += offset;
-    pos.z += min(0.06, offsetLen * 0.35);
+    pos.z += (aRandom.y - 0.5) * offsetLen * 1.1;
   }
 
   vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
@@ -183,7 +187,8 @@ void main() {
 
   float depthFactor = 1.0 - smoothstep(uDepthFadeNear, uDepthFadeFar, depth);
   float sizeJitter = mix(1.0 - uSizeVariance, 1.0 + uSizeVariance, aRandom.y);
-  float pointSize = uSize * sizeJitter * uPixelRatio * (8.0 / depth);
+  float hoverSize = 1.0 + uPointerSizeBoost * hoverFalloff;
+  float pointSize = uSize * sizeJitter * hoverSize * uPixelRatio * (8.0 / depth);
   gl_PointSize = clamp(pointSize, uMinPointSize * uPixelRatio, uMaxPointSize * uPixelRatio);
 
   // Subtle twinkle/depth softness so particles feel crisp yet organic

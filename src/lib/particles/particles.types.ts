@@ -1,14 +1,21 @@
+import type { SkillLogoItem } from './skills.config';
 import type { Locale } from '@/types';
 
 export type DeviceTier = 'desktop' | 'tablet' | 'mobile' | 'low';
 
 export type ViewportBucket = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
-export type TargetProviderId = 'text' | 'dust' | 'computer';
+export type TargetProviderId = 'text' | 'dust' | 'computer' | 'skillsConstellation';
 
-export type SceneId = 'name' | 'dust' | 'computer';
+export type SceneId = 'name' | 'dust' | 'computer' | 'dust2' | 'stack' | 'handoff';
 
-export type SceneCaptionKey = 'nameSceneLabel' | 'dustCaption' | 'sphereCaption';
+export type SceneCaptionKey =
+  | 'nameSceneLabel'
+  | 'dustCaption'
+  | 'sphereCaption'
+  | 'dust2Caption'
+  | 'stackCaption'
+  | 'handoffLabel';
 
 export type CaptionAnchor = 'center' | 'bottom';
 
@@ -26,6 +33,11 @@ export interface TargetGenerationContext {
   text: string;
   fontFamily: string;
   aspect: number;
+  skills?: readonly SkillLogoItem[];
+  headerHeightPx?: number;
+  viewportHeightPx?: number;
+  badgeFontFamily?: string;
+  badgeFontVerified?: boolean;
 }
 
 export interface SceneDefinition {
@@ -48,8 +60,14 @@ export interface SceneDefinition {
   noiseMultiplier: number;
   /** Angular velocity (rad/s) around Y axis while settled on this scene */
   rotationSpeedY: number;
-  /** Whether horizontal pointer position gently tilts this scene around Y */
+  /** Whether pointer position gently tilts this scene around Y/X */
   tiltByPointer?: boolean;
+  /** Optional fade-out flag (handoff scene dissolving alpha to 0) */
+  fadeOut?: boolean;
+  /** Optional point-size multiplier while settled on this scene (defaults to 1) */
+  sizeScale?: number;
+  /** Duration weight in viewport-height units used to build timeline dynamically */
+  scrollVh: number;
 }
 
 export interface ResolvedMorphState {
@@ -59,4 +77,6 @@ export interface ResolvedMorphState {
   noiseMultiplier: number;
   rotationSpeedY: number;
   tiltWeight: number;
+  opacity: number;
+  sizeScale: number;
 }

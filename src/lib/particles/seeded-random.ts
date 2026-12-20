@@ -12,6 +12,35 @@ export function createSeededRandom(seed: number): () => number {
   };
 }
 
+/**
+ * Deterministically shuffles XYZ point triplets in-place so partial GPU draw
+ * ranges thin every shape part evenly instead of slicing off trailing geometry.
+ */
+export function shufflePointTriplets(
+  buffer: Float32Array,
+  count: number,
+  seed: number
+): void {
+  const n = Math.min(count, Math.floor(buffer.length / 3));
+  if (n <= 1) return;
+  const rand = createSeededRandom(seed);
+  for (let i = n - 1; i > 0; i -= 1) {
+    const j = Math.floor(rand() * (i + 1));
+    if (i === j) continue;
+    const ai = i * 3;
+    const bj = j * 3;
+    const tx = buffer[ai] ?? 0;
+    const ty = buffer[ai + 1] ?? 0;
+    const tz = buffer[ai + 2] ?? 0;
+    buffer[ai] = buffer[bj] ?? 0;
+    buffer[ai + 1] = buffer[bj + 1] ?? 0;
+    buffer[ai + 2] = buffer[bj + 2] ?? 0;
+    buffer[bj] = tx;
+    buffer[bj + 1] = ty;
+    buffer[bj + 2] = tz;
+  }
+}
+
 export function getViewportBucket(widthPx: number): ViewportBucket {
   const { smMinPx, mdMinPx, lgMinPx, xlMinPx } = PARTICLES_CONFIG.viewportBuckets;
   if (widthPx >= xlMinPx) return 'xl';

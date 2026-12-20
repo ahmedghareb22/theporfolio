@@ -1,4 +1,4 @@
-import type { SceneCaptionKey } from '@/lib/particles';
+import type { SkillLogoItem } from '@/lib/particles/skills.config';
 import type { Locale } from '@/types';
 
 export interface ParticleHeroCopy {
@@ -7,7 +7,15 @@ export interface ParticleHeroCopy {
   location: string;
   scrollLabel: string;
   fallbackLabel: string;
-  captions: Record<SceneCaptionKey, string>;
+  skillsSrHeading: string;
+  captions: {
+    nameSceneLabel: string;
+    dustCaption: string;
+    sphereCaption: string;
+    dust2Caption: string;
+    stackCaption: string;
+  };
+  skills: readonly SkillLogoItem[];
 }
 
 export interface HeroProps {
