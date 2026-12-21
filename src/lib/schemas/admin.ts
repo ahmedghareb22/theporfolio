@@ -1,22 +1,7 @@
 import { z } from 'zod';
 import { localizedTextSchema, safeExternalUrlSchema, slugSchema } from './common';
 
-export const projectInputSchema = z.object({
-  slug: slugSchema,
-  title: localizedTextSchema,
-  summary: localizedTextSchema,
-  description: localizedTextSchema,
-  role: localizedTextSchema,
-  client: localizedTextSchema,
-  year: z.number().int().min(2000).max(2100),
-  category: z.enum(['frontend', 'fullstack', 'design-system']),
-  stack: z.array(z.string().trim().min(1).max(60)).min(1).max(20),
-  featured: z.boolean(),
-  liveUrl: safeExternalUrlSchema.optional(),
-  repoUrl: safeExternalUrlSchema.optional(),
-  coverAlt: localizedTextSchema,
-  metrics: localizedTextSchema,
-});
+export { projectInputSchema } from './project';
 
 export const postInputSchema = z.object({
   slug: slugSchema,

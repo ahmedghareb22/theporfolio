@@ -8,6 +8,7 @@ import {
   isAdminAuthorized,
   isAdminPath,
 } from '@/lib/auth';
+import { buildContentSecurityPolicy } from '@/lib/security/csp';
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -21,33 +22,6 @@ function createNonce(): string {
   return btoa(binary);
 }
 
-function buildContentSecurityPolicy(nonce: string): string {
-  const isDev = process.env.NODE_ENV === 'development';
-  const scriptSrc = isDev
-    ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`
-    : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`;
-  const frameAncestors = isDev
-    ? "frame-ancestors 'self' https://aistudio.google.com https://*.google.com https://*.googleusercontent.com https://*.ai.studio https://*.run.app"
-    : "frame-ancestors 'none'";
-
-  const directives = [
-    "default-src 'self'",
-    scriptSrc,
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
-    "font-src 'self' data:",
-    "connect-src 'self'",
-    "worker-src 'self' blob:",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    frameAncestors,
-    ...(isDev ? [] : ['upgrade-insecure-requests']),
-  ];
-
-  return directives.join('; ');
-}
-
 export default function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -59,7 +33,8 @@ export default function middleware(request: NextRequest) {
   }
 
   const nonce = createNonce();
-  const cspHeader = buildContentSecurityPolicy(nonce);
+  const isDev = process.env.NODE_ENV === 'development';
+  const cspHeader = buildContentSecurityPolicy({ isDev, nonce });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
@@ -71,7 +46,6 @@ export default function middleware(request: NextRequest) {
 
   const response = handleI18nRouting(requestWithNonce);
   response.headers.set('Content-Security-Policy', cspHeader);
-  response.headers.set('x-nonce', nonce);
 
   if (isAdminPath(pathname)) {
     for (const [key, value] of Object.entries(NOINDEX_HEADERS)) {

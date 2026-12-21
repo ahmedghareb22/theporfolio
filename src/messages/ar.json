@@ -1,7 +1,6 @@
 {
   "site": {
     "brandName": "أحمد غريب",
-    "role": "مطور واجهات أمامية",
     "tagline": "تصميم وبناء منتجات ويب عالية الأداء وتجارب رقمية متقنة.",
     "skipToContent": "انتقل إلى المحتوى الرئيسي"
   },
@@ -17,7 +16,12 @@
   },
   "nav": {
     "home": "الرئيسية",
+    "about": "عني",
     "projects": "المشاريع",
+    "experience": "الخبرة",
+    "services": "الخدمات",
+    "testimonials": "آراء العملاء",
+    "notes": "الملاحظات",
     "blog": "المقالات",
     "contact": "تواصل",
     "admin": "الإدارة",
@@ -26,12 +30,9 @@
     "switchLanguage": "التبديل إلى الإنجليزية",
     "languageShort": "EN",
     "themeToggle": "تبديل المظهر",
-    "themeDark": "التبديل إلى الوضع الفاتح",
-    "themeLight": "التبديل إلى الوضع الداكن",
     "mainNavLabel": "القائمة الرئيسية"
   },
   "home": {
-    "phaseBadge": "مرحلة التأسيس",
     "hero": {
       "scrollLabel": "مرّر للاستكشاف",
       "nameSceneLabel": "{name} — {role}",
@@ -55,45 +56,173 @@
         "index": "03",
         "heading": "المشاريع"
       },
-      "skills": {
-        "index": "04",
-        "heading": "المهارات"
-      },
       "experience": {
-        "index": "05",
+        "index": "04",
         "heading": "الخبرة"
       },
       "services": {
-        "index": "06",
+        "index": "05",
         "heading": "الخدمات"
       },
       "testimonials": {
-        "index": "07",
+        "index": "06",
         "heading": "آراء العملاء"
       },
       "contact": {
-        "index": "08",
+        "index": "07",
         "heading": "التواصل"
       }
     }
   },
+  "about": {
+    "eyebrow": "نبذة عني",
+    "alsoUseHeading": "أستخدم أيضاً",
+    "currentlyFocusLabel": "التركيز الحالي",
+    "availableBadge": "متاح للعمل • مشاريع جديدة • ",
+    "photoAltPlaceholder": "إطار صورة شخصية تجريبي",
+    "stats": {
+      "projects": "مشاريع منفذة",
+      "technologies": "تقنية وأداة",
+      "experienceMonths": "أشهر من الخبرة",
+      "monthsSuffix": "ش"
+    }
+  },
+  "experience": {
+    "eyebrow": "المسار",
+    "heading": "الخبرة",
+    "present": "حتى الآن",
+    "counterLabel": "العنصر النشط {current} من {total}",
+    "highlightsLabel": "أبرز الإنجازات",
+    "visitLink": "زيارة الرابط",
+    "kinds": {
+      "internship": "تدريب عملي",
+      "freelance": "عمل حر",
+      "personal": "مشاريع شخصية",
+      "job": "دوام كامل"
+    }
+  },
+  "services": {
+    "eyebrow": "الخدمات",
+    "heading": "ما أقدّمه",
+    "intro": "تطوير واجهات أمامية وتطبيقات متكاملة وتجارب تفاعلية سريعة وسهلة الوصول.",
+    "deliverablesLabel": "المخرجات",
+    "stackLabel": "التقنيات",
+    "startProject": "ابدأ مشروعك"
+  },
+  "testimonials": {
+    "eyebrow": "آراء العملاء",
+    "heading": "شهادات وتوصيات",
+    "intro": "انطباعات من فرق التطوير والمصممين وأصحاب المشاريع بعد تسليم الأعمال.",
+    "carouselLabel": "شهادات العملاء",
+    "prevSlide": "الشهادة السابقة",
+    "nextSlide": "الشهادة التالية",
+    "slideLabel": "{current} من {total}",
+    "goToSlide": "الانتقال إلى الشهادة {index}",
+    "ratingAria": "التقييم {rating} من 5 نجوم",
+    "formToggleOpen": "أضف شهادتك",
+    "formToggleClose": "إخفاء نموذج الشهادة",
+    "form": {
+      "heading": "شارك تجربتك",
+      "description": "تتم مراجعة كل شهادة قبل عرضها على الموقع.",
+      "nameLabel": "الاسم",
+      "roleLabel": "المسمى الوظيفي (اختياري)",
+      "companyLabel": "الشركة (اختياري)",
+      "messageLabel": "شهادتك",
+      "ratingLabel": "التقييم (اختياري)",
+      "ratingClear": "مسح التقييم",
+      "starOption": "{count} من 5 نجوم",
+      "charCount": "{count} / {max} حرف",
+      "submit": "إرسال الشهادة",
+      "submitting": "جارٍ الإرسال...",
+      "success": "شكراً لك! ستظهر شهادتك بعد مراجعتها.",
+      "errorGeneric": "حدث خطأ ما. يرجى التحقق من البيانات والمحاولة مرة أخرى.",
+      "rateLimited": "عدد الطلبات كبير جداً. يرجى المحاولة لاحقاً.",
+      "errors": {
+        "nameRequired": "يرجى إدخال الاسم (من 2 إلى 100 حرف).",
+        "roleMax": "يجب ألا يتجاوز المسمى الوظيفي 100 حرف.",
+        "companyMax": "يجب ألا يتجاوز اسم الشركة 100 حرف.",
+        "messageLength": "يجب أن تتراوح الشهادة بين 20 و500 حرف.",
+        "messageNoLinks": "يرجى إزالة الروابط أو وسوم HTML من الشهادة."
+      }
+    }
+  },
+  "contact": {
+    "eyebrow": "التواصل",
+    "heading": "لنبنِ شيئاً مميزاً معاً.",
+    "intro": "هل لديك مشروع جديد أو إعادة تصميم أو فرصة عمل؟ أرسل رسالة أو تواصل مباشرة.",
+    "emailLabel": "البريد الإلكتروني",
+    "copyEmail": "نسخ البريد",
+    "emailCopied": "تم نسخ البريد الإلكتروني",
+    "copyFailed": "تعذر النسخ تلقائياً. يرجى تحديد البريد ونسخه يدوياً.",
+    "socialsLabel": "روابط التواصل",
+    "downloadCv": "تحميل السيرة الذاتية",
+    "form": {
+      "nameLabel": "الاسم",
+      "emailLabel": "البريد الإلكتروني",
+      "subjectLabel": "الموضوع (اختياري)",
+      "messageLabel": "الرسالة",
+      "charCount": "{count} / {max} حرف",
+      "submit": "إرسال الرسالة",
+      "submitting": "جارٍ الإرسال...",
+      "success": "تم إرسال رسالتك! شكراً لتواصلك وسأرد عليك في أقرب وقت.",
+      "errorGeneric": "تعذر إرسال الرسالة حالياً. يرجى المحاولة مرة أخرى.",
+      "rateLimited": "تم إرسال عدد كبير من الرسائل. يرجى المحاولة لاحقاً.",
+      "errors": {
+        "nameRequired": "يرجى إدخال الاسم (من 2 إلى 100 حرف).",
+        "emailInvalid": "يرجى إدخال بريد إلكتروني صحيح.",
+        "subjectMax": "يجب ألا يتجاوز الموضوع 180 حرفاً.",
+        "messageLength": "يجب أن تتراوح الرسالة بين 20 و2000 حرف."
+      }
+    }
+  },
   "projects": {
-    "heading": "أبرز المشاريع",
-    "subheading": "صفحة تأسيسية متصلة بطبقة البيانات ثنائية اللغة. سيتم بناء العرض التفصيلي للمشاريع في المرحلة القادمة.",
+    "selectedWork": "أعمال مختارة",
+    "homeIntro": "مجموعة مركّزة من مواقع الويب وتجارب العلامات التجارية ثنائية اللغة.",
+    "heading": "جميع المشاريع",
+    "subheading": "دراسات حالة ونماذج أولية تستعرض بناء الواجهات الأمامية والحركة التفاعلية والهيكلة ثنائية اللغة.",
+    "allProjects": "كل المشاريع",
     "viewProject": "عرض المشروع",
     "backToProjects": "العودة إلى جميع المشاريع",
     "roleLabel": "الدور",
-    "clientLabel": "الجهة",
     "yearLabel": "السنة",
+    "categoryLabel": "التصنيف",
     "stackLabel": "التقنيات",
-    "metricsLabel": "النتائج"
+    "liveSite": "الموقع المباشر",
+    "sourceCode": "GitHub",
+    "overviewHeading": "نظرة عامة",
+    "problemHeading": "التحدي",
+    "solutionHeading": "الحل",
+    "featuresHeading": "أبرز المزايا",
+    "galleryHeading": "معرض الصور",
+    "nextProjectLabel": "المشروع التالي"
+  },
+  "notes": {
+    "eyebrow": "الملاحظات",
+    "heading": "المقالات والملاحظات",
+    "intro": "مقالات عملية حول الحركة التفاعلية بـ WebGL وهندسة Next.js وتجارب الاستخدام الشاملة.",
+    "readNote": "قراءة الملاحظة",
+    "allNotes": "كل المقالات",
+    "minRead": "{minutes} دقائق للقراءة"
   },
   "blog": {
+    "eyebrow": "الأرشيف",
     "heading": "المقالات والملاحظات الهندسية",
-    "subheading": "صفحة تأسيسية متصلة بطبقة البيانات ثنائية اللغة. سيتم بناء التصميم التحريري الكامل في المرحلة القادمة.",
+    "subheading": "مقالات تقنية ودروس عملية في هندسة الواجهات الأمامية وNext.js وSupabase والحركة المراعية للمستخدم.",
     "readPost": "قراءة المقال",
     "backToBlog": "العودة إلى جميع المقالات",
-    "minRead": "{minutes} دقائق للقراءة"
+    "minRead": "{minutes} دقائق للقراءة",
+    "allTags": "الكل",
+    "filterByTag": "تصفية المقالات حسب الوسم",
+    "noPostsForTag": "لا توجد مقالات منشورة مطابقة لهذا الوسم حالياً.",
+    "clearFilter": "عرض جميع المقالات",
+    "previousPost": "المقال الأحدث",
+    "nextPost": "المقال الأقدم",
+    "adjacentPostsLabel": "مقالات أخرى",
+    "copyCode": "نسخ الكود",
+    "codeCopied": "تم النسخ",
+    "rssTitle": "خلاصة RSS",
+    "loadMore": "عرض المزيد",
+    "showingCount": "يُعرض {shown} من أصل {total} مقالاً"
   },
   "admin": {
     "heading": "لوحة الإدارة قريباً",
@@ -104,7 +233,9 @@
     "quickLinks": "روابط سريعة",
     "social": "تواصل معي",
     "copyright": "© {year} أحمد غريب. جميع الحقوق محفوظة.",
-    "builtWith": "تم البناء باستخدام Next.js وTypeScript وnext-intl.",
+    "builtWith": "تم البناء بـ Next.js وThree.js وبكثير من العناية.",
+    "backToTop": "العودة للأعلى",
+    "backToTopAria": "الانتقال إلى أعلى الصفحة",
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "x": "X (تويتر)",

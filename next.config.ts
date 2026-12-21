@@ -1,26 +1,15 @@
 import createNextIntlPlugin from 'next-intl/plugin';
+import {
+  buildContentSecurityPolicy,
+  resolveSupabaseImageConfig,
+} from './src/lib/security/csp';
 import type { NextConfig } from 'next';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const isDev = process.env.NODE_ENV === 'development';
-const frameAncestors = isDev
-  ? "frame-ancestors 'self' https://aistudio.google.com https://*.google.com https://*.googleusercontent.com https://*.ai.studio https://*.run.app"
-  : "frame-ancestors 'none'";
-
-const baselineCsp = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  "connect-src 'self'",
-  "worker-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  frameAncestors,
-].join('; ');
+const supabaseImages = resolveSupabaseImageConfig();
+const baselineCsp = buildContentSecurityPolicy({ isDev });
 
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: baselineCsp },
@@ -32,13 +21,18 @@ const securityHeaders = [
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
   },
-  {
-    key: 'Strict-Transport-Security',
-    value: 'max-age=63072000; includeSubDomains; preload',
-  },
+  ...(isDev
+    ? []
+    : [
+        {
+          key: 'Strict-Transport-Security',
+          value: 'max-age=63072000; includeSubDomains; preload',
+        },
+      ]),
 ];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   reactStrictMode: true,
   eslint: {
     ignoreDuringBuilds: false,
@@ -47,14 +41,7 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: false,
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'picsum.photos',
-        port: '',
-        pathname: '/**',
-      },
-    ],
+    remotePatterns: supabaseImages.remotePattern ? [supabaseImages.remotePattern] : [],
   },
   output: 'standalone',
   transpilePackages: ['motion', 'three'],

@@ -1,3 +1,4 @@
+import { bustTarget } from './bustTarget';
 import { computerTarget } from './computerTarget';
 import { dustTarget } from './dustTarget';
 import { skillsConstellationTarget } from './skillsConstellationTarget';
@@ -91,6 +92,7 @@ export function getOrCreateTarget(
       generated = textTarget(ctx);
       break;
     case 'dust':
+    case 'ambient':
       generated = dustTarget(ctx.count, ctx.seed, ctx.bounds, headerHeightPx, viewportHeightPx);
       break;
     case 'computer':
@@ -98,6 +100,9 @@ export function getOrCreateTarget(
       break;
     case 'skillsConstellation':
       generated = skillsConstellationTarget(ctx);
+      break;
+    case 'bust':
+      generated = bustTarget(ctx);
       break;
   }
 

@@ -1,7 +1,6 @@
 {
   "site": {
     "brandName": "Ahmed Gharib",
-    "role": "Frontend Developer",
     "tagline": "Engineering expressive, high-performance web products.",
     "skipToContent": "Skip to main content"
   },
@@ -17,7 +16,12 @@
   },
   "nav": {
     "home": "Home",
+    "about": "About",
     "projects": "Projects",
+    "experience": "Experience",
+    "services": "Services",
+    "testimonials": "Testimonials",
+    "notes": "Notes",
     "blog": "Writing",
     "contact": "Contact",
     "admin": "Admin",
@@ -26,12 +30,9 @@
     "switchLanguage": "Switch to Arabic",
     "languageShort": "AR",
     "themeToggle": "Toggle color theme",
-    "themeDark": "Switch to light mode",
-    "themeLight": "Switch to dark mode",
     "mainNavLabel": "Primary navigation"
   },
   "home": {
-    "phaseBadge": "Foundation Phase",
     "hero": {
       "scrollLabel": "Scroll to explore",
       "nameSceneLabel": "{name} — {role}",
@@ -55,45 +56,173 @@
         "index": "03",
         "heading": "Projects"
       },
-      "skills": {
-        "index": "04",
-        "heading": "Skills"
-      },
       "experience": {
-        "index": "05",
+        "index": "04",
         "heading": "Experience"
       },
       "services": {
-        "index": "06",
+        "index": "05",
         "heading": "Services"
       },
       "testimonials": {
-        "index": "07",
+        "index": "06",
         "heading": "Testimonials"
       },
       "contact": {
-        "index": "08",
+        "index": "07",
         "heading": "Contact"
       }
     }
   },
+  "about": {
+    "eyebrow": "About",
+    "alsoUseHeading": "Also use",
+    "currentlyFocusLabel": "Current focus",
+    "availableBadge": "Available for work • Open to projects • ",
+    "photoAltPlaceholder": "Placeholder portrait frame",
+    "stats": {
+      "projects": "Projects built",
+      "technologies": "Technologies",
+      "experienceMonths": "Months of experience",
+      "monthsSuffix": "mo"
+    }
+  },
+  "experience": {
+    "eyebrow": "Timeline",
+    "heading": "Experience",
+    "present": "Present",
+    "counterLabel": "Active experience item {current} of {total}",
+    "highlightsLabel": "Key highlights",
+    "visitLink": "Visit link",
+    "kinds": {
+      "internship": "Internship",
+      "freelance": "Freelance",
+      "personal": "Personal",
+      "job": "Full-time"
+    }
+  },
+  "services": {
+    "eyebrow": "Services",
+    "heading": "What I build",
+    "intro": "Focused frontend, full-stack, and interactive web engineering tailored to fast, accessible products.",
+    "deliverablesLabel": "Deliverables",
+    "stackLabel": "Stack",
+    "startProject": "Start a project"
+  },
+  "testimonials": {
+    "eyebrow": "Testimonials",
+    "heading": "Kind words",
+    "intro": "Feedback from collaborators, designers, and founders on shipped projects.",
+    "carouselLabel": "Client testimonials",
+    "prevSlide": "Previous testimonial",
+    "nextSlide": "Next testimonial",
+    "slideLabel": "{current} of {total}",
+    "goToSlide": "Go to testimonial {index}",
+    "ratingAria": "Rated {rating} out of 5 stars",
+    "formToggleOpen": "Leave a testimonial",
+    "formToggleClose": "Hide testimonial form",
+    "form": {
+      "heading": "Share your experience",
+      "description": "Every submission is reviewed before appearing on the site.",
+      "nameLabel": "Name",
+      "roleLabel": "Role (optional)",
+      "companyLabel": "Company (optional)",
+      "messageLabel": "Your testimonial",
+      "ratingLabel": "Rating (optional)",
+      "ratingClear": "Clear rating",
+      "starOption": "{count} out of 5 stars",
+      "charCount": "{count} / {max} characters",
+      "submit": "Submit testimonial",
+      "submitting": "Submitting...",
+      "success": "Thank you! Your testimonial will appear after review.",
+      "errorGeneric": "Something went wrong. Please check your details and try again.",
+      "rateLimited": "Too many submissions. Please try again later.",
+      "errors": {
+        "nameRequired": "Please enter your name (2–100 characters).",
+        "roleMax": "Role must be 100 characters or fewer.",
+        "companyMax": "Company must be 100 characters or fewer.",
+        "messageLength": "Testimonial must be between 20 and 500 characters.",
+        "messageNoLinks": "Please remove links or HTML tags from your testimonial."
+      }
+    }
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "heading": "Let's build something great.",
+    "intro": "Have a product, redesign, or engineering role in mind? Send a message or reach out directly.",
+    "emailLabel": "Email",
+    "copyEmail": "Copy email",
+    "emailCopied": "Email copied to clipboard",
+    "copyFailed": "Could not copy email automatically. Please select and copy it.",
+    "socialsLabel": "Find me online",
+    "downloadCv": "Download CV",
+    "form": {
+      "nameLabel": "Name",
+      "emailLabel": "Email",
+      "subjectLabel": "Subject (optional)",
+      "messageLabel": "Message",
+      "charCount": "{count} / {max} characters",
+      "submit": "Send message",
+      "submitting": "Sending...",
+      "success": "Message sent! Thanks for reaching out — I will reply as soon as possible.",
+      "errorGeneric": "Unable to send your message right now. Please try again.",
+      "rateLimited": "Too many messages sent. Please try again later.",
+      "errors": {
+        "nameRequired": "Please enter your name (2–100 characters).",
+        "emailInvalid": "Please enter a valid email address.",
+        "subjectMax": "Subject must be 180 characters or fewer.",
+        "messageLength": "Message must be between 20 and 2,000 characters."
+      }
+    }
+  },
   "projects": {
-    "heading": "Selected Projects",
-    "subheading": "Placeholder route wired to the bilingual data layer. Full project showcase coming in the next phase.",
+    "selectedWork": "Selected Work",
+    "homeIntro": "A focused set of bilingual web builds and brand experiences.",
+    "heading": "All Projects",
+    "subheading": "Case studies and placeholder launches showcasing frontend craft, motion, and bilingual architecture.",
+    "allProjects": "All projects",
     "viewProject": "View project",
     "backToProjects": "Back to all projects",
     "roleLabel": "Role",
-    "clientLabel": "Client",
     "yearLabel": "Year",
+    "categoryLabel": "Category",
     "stackLabel": "Stack",
-    "metricsLabel": "Outcome"
+    "liveSite": "Live site",
+    "sourceCode": "GitHub",
+    "overviewHeading": "Overview",
+    "problemHeading": "The Problem",
+    "solutionHeading": "The Solution",
+    "featuresHeading": "Key Features",
+    "galleryHeading": "Gallery",
+    "nextProjectLabel": "Next project"
+  },
+  "notes": {
+    "eyebrow": "Notes",
+    "heading": "Writing & Notes",
+    "intro": "Practical write-ups on WebGL motion, Next.js architecture, and accessible UI engineering.",
+    "readNote": "Read note",
+    "allNotes": "All notes",
+    "minRead": "{minutes} min read"
   },
   "blog": {
+    "eyebrow": "Archive",
     "heading": "Writing & Engineering Notes",
-    "subheading": "Placeholder route wired to the bilingual data layer. Full editorial layout coming in the next phase.",
+    "subheading": "Technical articles and lessons learned across frontend craft, Next.js, Supabase, and inclusive motion.",
     "readPost": "Read article",
     "backToBlog": "Back to all articles",
-    "minRead": "{minutes} min read"
+    "minRead": "{minutes} min read",
+    "allTags": "All",
+    "filterByTag": "Filter articles by tag",
+    "noPostsForTag": "No published articles match this tag yet.",
+    "clearFilter": "Show all articles",
+    "previousPost": "Newer note",
+    "nextPost": "Older note",
+    "adjacentPostsLabel": "More articles",
+    "copyCode": "Copy code",
+    "codeCopied": "Copied",
+    "rssTitle": "RSS feed",
+    "loadMore": "Load more notes",
+    "showingCount": "Showing {shown} of {total} notes"
   },
   "admin": {
     "heading": "Admin coming soon",
@@ -104,7 +233,9 @@
     "quickLinks": "Navigation",
     "social": "Connect",
     "copyright": "© {year} Ahmed Gharib. All rights reserved.",
-    "builtWith": "Built with Next.js, TypeScript, and next-intl.",
+    "builtWith": "Built with Next.js, Three.js and care.",
+    "backToTop": "Back to top",
+    "backToTopAria": "Scroll back to the top of the page",
     "github": "GitHub",
     "linkedin": "LinkedIn",
     "x": "X (Twitter)",

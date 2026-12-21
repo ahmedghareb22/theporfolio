@@ -194,9 +194,57 @@ export const PARTICLES_CONFIG = {
     noiseMultiplier: 0.42,
   },
 
-  /** Final disperse & fade-out handoff scene into #projects */
+  /** Final disperse handoff scene into the next section shape */
   handoff: {
-    noiseMultiplier: 2.6,
+    noiseMultiplier: 2.2,
+  },
+
+  /** Always-on ambient background dot layer (never joins shape targets) */
+  ambient: {
+    ratio: 0.15,
+    alpha: 0.25,
+    size: 1.15,
+    driftAmplitude: 0.34,
+    driftSpeed: 0.11,
+    driftFrequency: 0.36,
+    spreadX: 1.55,
+    spreadY: 1.55,
+    spreadZ: 1.35,
+    pointerScale: 0.42,
+    boostAlphaScale: 0.48,
+  },
+
+  /** Ambient-only landing section scene settings */
+  ambientScene: {
+    noiseMultiplier: 1.45,
+    alpha: 0.48,
+    sizeScale: 0.78,
+  },
+
+  /** Procedural 3D human bust target for the #about section */
+  bust: {
+    desktopHeightRatio: 0.7,
+    mobileHeightRatio: 0.52,
+    desktopOffsetXRatio: 0.25,
+    mobileCenterYRatio: 0.16,
+    mobileAlphaScale: 0.42,
+    baseYawDeg: -18,
+    basePitchDeg: 6,
+    swayYawDeg: 8,
+    swayPitchDeg: 3,
+    idleDriftDeg: 2.5,
+    idleDriftPeriodS: 10,
+    jitter: 0.006,
+    rimBoost: 0.55,
+    frontBias: 0.52,
+    noiseMultiplier: 0.48,
+    sizeScale: 0.92,
+  },
+
+  /** Section-bound director refresh and transition timing */
+  director: {
+    refreshDebounceMs: 180,
+    viewportAlignRatio: 0.5,
   },
 
   /** ScrollTrigger pin and resize choreography (total derived from scene list) */
@@ -212,10 +260,13 @@ export const PARTICLES_CONFIG = {
     captionAnnounceDebounceMs: 240,
   },
 
-  /** Adaptive quality degradation thresholds */
+  /** Adaptive quality degradation and one-shot recovery thresholds */
   adaptiveQuality: {
     frameTimeThresholdMs: 24,
     sustainedWindowMs: 2_000,
+    recoveryFrameTimeThresholdMs: 18,
+    recoveryWindowMs: 5_000,
+    recoveryCooldownMs: 10_000,
     countReductionFactor: 0.65,
     dprReductionFactor: 0.75,
     minDpr: 1,

@@ -82,17 +82,42 @@ export class InMemoryRateLimiter implements RateLimiter {
   }
 }
 
+const IP_TOKEN_REGEX = /^[a-fA-F0-9:.]{2,45}$/;
+
+function parseValidIp(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  return IP_TOKEN_REGEX.test(trimmed) ? trimmed : null;
+}
+
+/**
+ * Extracts the client IP from request headers in order of proxy trust:
+ * 1. `x-vercel-forwarded-for`: set by Vercel's edge, overwriting spoofed client values.
+ * 2. `x-real-ip`: single client IP injected by a trusted reverse proxy (e.g., nginx/Vercel).
+ * 3. `x-forwarded-for`: fallback chain. Uses the **rightmost** valid IP entry because
+ *    trusted reverse proxies append the peer IP on the right, preventing a client from
+ *    spoofing the leftmost value. Only rely on this when deployed behind a single trusted proxy.
+ */
 export function getClientIp(requestHeaders: Headers): string {
+  const vercelForwarded = requestHeaders.get('x-vercel-forwarded-for');
+  if (vercelForwarded) {
+    const firstValid = parseValidIp(vercelForwarded.split(',')[0]);
+    if (firstValid) return firstValid;
+  }
+
+  const realIp = parseValidIp(requestHeaders.get('x-real-ip') ?? undefined);
+  if (realIp) return realIp;
+
   const forwardedFor = requestHeaders.get('x-forwarded-for');
   if (forwardedFor) {
-    const firstIp = forwardedFor.split(',')[0]?.trim();
-    if (firstIp) {
-      return firstIp;
+    const parts = forwardedFor.split(',');
+    for (let i = parts.length - 1; i >= 0; i -= 1) {
+      const candidate = parseValidIp(parts[i]);
+      if (candidate) return candidate;
     }
   }
 
-  const realIp = requestHeaders.get('x-real-ip')?.trim();
-  return realIp || 'unknown';
+  return 'unknown';
 }
 
 export const contactRateLimiter: RateLimiter = new InMemoryRateLimiter({

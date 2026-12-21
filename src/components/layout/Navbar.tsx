@@ -58,10 +58,20 @@ export function Navbar() {
       isActive: pathname === ROUTES.HOME,
     },
     {
+      href: `${ROUTES.HOME}#${SECTION_IDS.ABOUT}`,
+      label: t('nav.about'),
+      isActive: false,
+    },
+    {
       href: ROUTES.PROJECTS,
       label: t('nav.projects'),
       isActive:
         pathname === ROUTES.PROJECTS || pathname.startsWith(`${ROUTES.PROJECTS}/`),
+    },
+    {
+      href: `${ROUTES.HOME}#${SECTION_IDS.EXPERIENCE}`,
+      label: t('nav.experience'),
+      isActive: false,
     },
     {
       href: ROUTES.BLOG,

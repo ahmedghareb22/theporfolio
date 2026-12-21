@@ -3,25 +3,50 @@ export type Locale = 'en' | 'ar';
 export type LocalizedText = Record<Locale, string>;
 export type LocalizedStringList = Record<Locale, string[]>;
 
+export type ProjectPattern = 'grid' | 'dots' | 'waves' | 'lines';
+
+export type ProjectImage =
+  | {
+      kind: 'placeholder';
+      seed: string;
+      from: string;
+      to: string;
+      pattern: ProjectPattern;
+    }
+  | {
+      kind: 'remote';
+      src: string;
+      alt: LocalizedText;
+      width: number;
+      height: number;
+    };
+
+export interface ProjectGithubMeta {
+  owner: string;
+  repo: string;
+  lastSyncedAt?: string;
+}
+
 export interface Project {
   id: string;
   slug: string;
   title: LocalizedText;
-  summary: LocalizedText;
-  description: LocalizedText;
-  role: LocalizedText;
-  client: LocalizedText;
+  category: LocalizedText;
   year: number;
-  category: 'frontend' | 'fullstack' | 'design-system';
+  role: LocalizedText;
+  summary: LocalizedText;
+  problem: LocalizedText;
+  solution: LocalizedText;
+  features: LocalizedStringList;
   stack: string[];
-  featured: boolean;
   liveUrl?: string;
   repoUrl?: string;
-  coverAlt: LocalizedText;
-  metrics: LocalizedText;
-  publishedAt: string;
-  createdAt: string;
-  updatedAt: string;
+  cover: ProjectImage;
+  gallery: ProjectImage[];
+  featured: boolean;
+  order: number;
+  github?: ProjectGithubMeta;
+  updatedAt?: string;
 }
 
 export type SkillCategory = 'frontend' | 'backend' | 'architecture' | 'tooling';
@@ -35,28 +60,52 @@ export interface Skill {
   order: number;
 }
 
+export type ExperienceKind = 'internship' | 'freelance' | 'personal' | 'job';
+
 export interface Experience {
   id: string;
-  company: LocalizedText;
+  kind: ExperienceKind;
+  company: string | LocalizedText;
   role: LocalizedText;
-  employmentType: 'internship' | 'full-time' | 'contract' | 'freelance';
-  location: LocalizedText;
+  /** ISO year-month string (YYYY-MM). */
   startDate: string;
+  /** ISO year-month string (YYYY-MM), or null for present. */
   endDate: string | null;
-  isCurrent: boolean;
+  location?: LocalizedText;
   summary: LocalizedText;
-  highlights: LocalizedStringList;
+  highlights: LocalizedText[];
   stack: string[];
   order: number;
+  /** HTTPS-only external link. */
+  link?: string;
+}
+
+export type AboutPhoto = ProjectImage;
+
+export interface AboutStats {
+  projectCount: number;
+  technologyCount: number;
+  totalExperienceMonths: number;
+}
+
+export interface AboutContent {
+  headline: LocalizedText;
+  paragraphs: LocalizedText[];
+  photo: AboutPhoto;
+  extraSkills: string[];
+  currentlyFocus?: LocalizedText;
+}
+
+export interface AboutData extends AboutContent {
+  stats: AboutStats;
 }
 
 export interface Service {
   id: string;
-  slug: string;
   title: LocalizedText;
   summary: LocalizedText;
-  deliverables: LocalizedStringList;
-  timeline: LocalizedText;
+  deliverables: LocalizedText[];
+  stack: string[];
   order: number;
 }
 
@@ -64,27 +113,40 @@ export type TestimonialStatus = 'pending' | 'approved';
 
 export interface Testimonial {
   id: string;
-  authorName: LocalizedText;
-  authorRole: LocalizedText;
-  company: LocalizedText;
-  quote: LocalizedText;
-  projectRef?: string;
+  name: string;
+  role: LocalizedText;
+  company?: string;
+  message: LocalizedText;
+  rating?: number;
   status: TestimonialStatus;
   createdAt: string;
+  order: number;
 }
 
-export interface Post {
+export type PostStatus = 'draft' | 'published';
+
+export interface PostRecord {
   id: string;
   slug: string;
   title: LocalizedText;
   excerpt: LocalizedText;
-  content: LocalizedText;
-  category: LocalizedText;
+  /** Markdown content per locale. */
+  body: LocalizedText;
   tags: string[];
-  readingTimeMinutes: number;
-  published: boolean;
   publishedAt: string;
-  updatedAt: string;
+  updatedAt?: string;
+  status: PostStatus;
+  cover: ProjectImage;
+}
+
+export interface Post extends PostRecord {
+  /** Derived from word count (~200 wpm); never stored in mock/DB records. */
+  readingTimeMinutes: number;
+}
+
+export interface AdjacentPosts {
+  previous: Post | null;
+  next: Post | null;
 }
 
 export interface Message {
@@ -98,19 +160,36 @@ export interface Message {
   createdAt: string;
 }
 
+export type SocialIconKey = 'github' | 'linkedin' | 'x' | 'whatsapp';
+
+export interface SocialLinkItem {
+  label: string;
+  url: string;
+  icon: SocialIconKey;
+}
+
+export interface AvailabilityInfo {
+  isAvailable: boolean;
+  label: LocalizedText;
+}
+
 export interface SiteSettings {
   id: string;
   brandName: LocalizedText;
   fullName: LocalizedText;
   headline: LocalizedText;
   availabilityStatus: LocalizedText;
+  availability: AvailabilityInfo;
   location: LocalizedText;
   email: string;
+  contactEmail: string;
   socialLinks: {
     github: string;
     linkedin: string;
     x: string;
   };
+  socials: SocialLinkItem[];
+  cvUrl?: string;
   defaultAccentColor: string;
   updatedAt: string;
 }

@@ -18,10 +18,14 @@
 
   --text-primary: #111210;
   --text-secondary: #4c4f48;
-  --text-muted: #70746b;
+  --text-muted: #6e726a;
 
   --border-hairline: rgba(17, 18, 16, 0.11);
   --border-strong: rgba(17, 18, 16, 0.22);
+
+  /* Subtle scrim behind landing text blocks when persistent stage is active */
+  --stage-scrim-strong: rgba(247, 247, 243, 0.62);
+  --stage-scrim-soft: rgba(247, 247, 243, 0);
 
   /* Single Vivid Accent — Electric Lime */
   --accent: #b9ff2c;
@@ -54,10 +58,13 @@
 
   --text-primary: #f3f4ef;
   --text-secondary: #a4a89e;
-  --text-muted: #72766d;
+  --text-muted: #7a7e74;
 
   --border-hairline: rgba(243, 244, 239, 0.1);
   --border-strong: rgba(243, 244, 239, 0.22);
+
+  --stage-scrim-strong: rgba(8, 9, 8, 0.62);
+  --stage-scrim-soft: rgba(8, 9, 8, 0);
 
   --accent: #b9ff2c;
   --accent-hover: #c9ff57;
@@ -195,6 +202,21 @@ html[dir='rtl'] .type-h3 {
 
 .hero-particle-caption {
   text-wrap: balance;
+}
+
+/* When the persistent landing particle stage is active, reveal particles through sections */
+html[data-stage='on'] .hero-particle-stage,
+html[data-stage='on'] [data-landing-section],
+html[data-stage='on'] body:has([data-landing-page]) footer {
+  background-color: transparent;
+}
+
+html[data-stage='on'] .stage-scrim {
+  background: radial-gradient(
+    ellipse at center,
+    var(--stage-scrim-strong) 0%,
+    var(--stage-scrim-soft) 78%
+  );
 }
 
 /* Accessibility: Respect prefers-reduced-motion globally */

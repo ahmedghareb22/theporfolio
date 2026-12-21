@@ -1,14 +1,16 @@
 import { Color, NormalBlending, ShaderMaterial, type Vector2 } from 'three';
 import { PARTICLES_CONFIG } from './particles.config';
-import { createSeededRandom } from './seeded-random';
+import { clamp01, createSeededRandom } from './seeded-random';
 import { PARTICLE_FRAGMENT_SHADER } from './shaders/fragment.glsl';
 import { PARTICLE_VERTEX_SHADER } from './shaders/vertex.glsl';
+import type { ParticleBudgetSplit } from './particles.types';
 
 export interface ParticleMaterialOptions {
   isDark: boolean;
   dpr: number;
   width: number;
   pointer: Vector2;
+  shapeOffset: Vector2;
 }
 
 export function resolvePointSize(widthPx: number): number {
@@ -16,6 +18,30 @@ export function resolvePointSize(widthPx: number): number {
   return widthPx < tiers.tabletMinWidthPx
     ? appearance.mobilePointSize
     : appearance.basePointSize;
+}
+
+/** Splits the constant GPU particle budget into ambient dots and shape particles. */
+export function splitParticleBudget(
+  totalCount: number,
+  ambientRatio: number = PARTICLES_CONFIG.ambient.ratio
+): ParticleBudgetSplit {
+  const safeTotal = Math.max(1, Math.floor(totalCount));
+  const clampedRatio = clamp01(ambientRatio);
+  const ambientCount = Math.min(safeTotal - 1, Math.max(0, Math.floor(safeTotal * clampedRatio)));
+  return {
+    ambientCount,
+    shapeCount: safeTotal - ambientCount,
+  };
+}
+
+/** Builds per-particle group attribute: 0 = ambient, 1 = shape. */
+export function buildGroupAttributeBuffer(
+  totalCount: number,
+  ambientCount: number
+): Float32Array {
+  const groups = new Float32Array(totalCount);
+  groups.fill(1, Math.min(totalCount, Math.max(0, ambientCount)));
+  return groups;
 }
 
 export function buildRandomSeedBuffer(count: number): Float32Array {
@@ -32,7 +58,7 @@ export function createParticleMaterial(options: ParticleMaterialOptions): {
   material: ShaderMaterial;
   currentColor: Color;
 } {
-  const { appearance: aCfg, motion: mCfg } = PARTICLES_CONFIG;
+  const { appearance: aCfg, motion: mCfg, ambient: ambCfg } = PARTICLES_CONFIG;
   const currentColor = new Color(
     options.isDark ? aCfg.colorDarkHex : aCfg.colorLightHex
   );
@@ -70,6 +96,16 @@ export function createParticleMaterial(options: ParticleMaterialOptions): {
       uDepthFadeFar: { value: aCfg.depthFadeFar },
       uRotateX: { value: 0 },
       uRotateY: { value: 0 },
+      uShapeOffset: { value: options.shapeOffset },
+      uShapeOpacity: { value: 1 },
+      uAmbientAlpha: { value: ambCfg.alpha },
+      uAmbientSize: { value: ambCfg.size },
+      uAmbientDrift: { value: ambCfg.driftAmplitude },
+      uAmbientDriftSpeed: { value: ambCfg.driftSpeed },
+      uAmbientDriftFreq: { value: ambCfg.driftFrequency },
+      uAmbientPointerScale: { value: ambCfg.pointerScale },
+      uAmbientBoost: { value: 0 },
+      uAmbientBoostAlphaScale: { value: ambCfg.boostAlphaScale },
       uColor: { value: currentColor },
       uOpacity: { value: opacity },
       uSoftnessEdge: { value: aCfg.softnessEdge },

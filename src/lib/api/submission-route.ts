@@ -6,10 +6,55 @@ import {
   type SubmissionResult,
 } from '@/lib/submissions';
 
+function getExpectedHost(headers: Headers): string | null {
+  const forwardedHost = headers.get('x-forwarded-host')?.split(',')[0]?.trim();
+  const host = headers.get('host')?.trim();
+  const raw = forwardedHost || host;
+  return raw ? raw.toLowerCase() : null;
+}
+
+/**
+ * Verifies same-origin request headers to guard public POST routes from cross-site submits.
+ * Rejects cross-site `Sec-Fetch-Site` and mismatched or malformed `Origin` headers.
+ */
+export function isSameOriginRequest(headers: Headers): boolean {
+  const fetchSite = headers.get('sec-fetch-site')?.trim().toLowerCase();
+  if (fetchSite === 'cross-site') {
+    return false;
+  }
+
+  const origin = headers.get('origin')?.trim();
+  if (!origin) {
+    return true;
+  }
+
+  const expectedHost = getExpectedHost(headers);
+  if (!expectedHost) {
+    return false;
+  }
+
+  try {
+    const parsedOrigin = new URL(origin);
+    if (parsedOrigin.protocol !== 'http:' && parsedOrigin.protocol !== 'https:') {
+      return false;
+    }
+    return parsedOrigin.host.toLowerCase() === expectedHost;
+  } catch {
+    return false;
+  }
+}
+
 export async function handleSubmissionRoute(
   request: NextRequest,
   processor: typeof processContactSubmission | typeof processTestimonialSubmission
 ): Promise<NextResponse> {
+  if (!isSameOriginRequest(request.headers)) {
+    return NextResponse.json(
+      { ok: false, message: 'Cross-origin requests are not allowed.' },
+      { status: 403, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
   const contentType = request.headers.get('content-type') ?? '';
   if (!contentType.toLowerCase().includes('application/json')) {
     return NextResponse.json(
@@ -19,7 +64,7 @@ export async function handleSubmissionRoute(
   }
 
   const rawBody = await request.text();
-  if (rawBody.length > SECURITY_CONFIG.MAX_JSON_BODY_BYTES) {
+  if (Buffer.byteLength(rawBody, 'utf8') > SECURITY_CONFIG.MAX_JSON_BODY_BYTES) {
     return NextResponse.json(
       { ok: false, message: 'Request payload is too large.' },
       { status: 413, headers: { 'Cache-Control': 'no-store' } }

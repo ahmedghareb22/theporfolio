@@ -168,8 +168,10 @@ export function computeSkillConstellationLayout(
     viewportHeightPx,
     bounds.height
   );
+  const headerSafetyWorld =
+    viewportHeightPx > 0 ? (1 / viewportHeightPx) * bounds.height : 0;
   const marginBottom = bounds.height * cfg.bottomCaptionZone;
-  const safeMaxY = bounds.height * 0.5 - headerInsetWorld;
+  const safeMaxY = bounds.height * 0.5 - headerInsetWorld - headerSafetyWorld;
   const safeMinY = -bounds.height * 0.5 + marginBottom;
   const safe: StackSafeRect = {
     minX: -bounds.width * 0.5 + marginX,

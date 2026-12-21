@@ -1,78 +1,73 @@
-# Portfolio Foundation (Phase 0)
+# Personal Portfolio
 
-A bilingual (English / Arabic RTL), dark-first personal portfolio foundation built with Next.js App Router, strict TypeScript, Tailwind CSS v4, `next-intl`, and `next-themes`.
+A bilingual (English / Arabic RTL), dark-first personal portfolio built with Next.js 15 App Router, strict TypeScript, Tailwind CSS v4, `next-intl`, `next-themes`, Three.js, GSAP, and Lenis.
+
+## Current Phase
+
+**Phase A — Persistent Particle Stage (pre-Supabase)** — One fixed full-viewport WebGL particle stage lives behind the landing page from hero to footer, combining an always-on ambient dot layer (`aGroup = 0`), the pinned hero multi-step sequence, and a section-bound Scene Director that morphs through dust into the procedural 3D human bust at `#about` and ambient scenes across remaining landing sections. Non-landing routes never mount the stage.
 
 ## Getting Started
 
-1. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SITE_URL` (defaults to `http://localhost:3000` locally):
+This repository uses **Bun** (`bun.lock` is the sole lockfile).
+
+1. Copy `.env.example` to `.env.local` and configure `NEXT_PUBLIC_SITE_URL` (defaults to `http://localhost:3000` locally):
    ```bash
    cp .env.example .env.local
    ```
 2. Install dependencies and start the development server:
    ```bash
-   npm install
-   npm run dev
-   ```
-3. Run type-checking, formatting, linting, and production build checks:
-   ```bash
-   npm run typecheck
-   npm run format:check
-   npm run lint
-   npm run build
+   bun install
+   bun run dev
    ```
 
-## Folder Structure
+## Checks & Tests
+
+```bash
+bun run typecheck      # tsc --noEmit
+bun run lint           # eslint .
+bun run format:check   # prettier --check .
+bun run build          # next build
+```
+
+Run standalone Bun unit checks directly with `bun - <<'EOF' ... EOF` (or `bun test`) to verify pure modules (`src/lib/particles/director.ts`, `src/lib/particles/targets/bustTarget.ts`, `src/lib/particles/targets/ambientTarget.ts`, `src/lib/particles/targets/layout.ts`, `src/lib/blog-utils.ts`).
+
+## Architecture
 
 ```text
 src/
 ├── app/
-│   ├── api/                 # Hardened API route handlers (contact, testimonials)
-│   ├── [locale]/
-│   │   ├── admin/           # Protected workspace placeholder (deny-by-default, noindex)
-│   │   ├── blog/            # Blog index + [slug] detail placeholders
-│   │   ├── projects/        # Projects index + [slug] detail placeholders
-│   │   ├── [...rest]/       # Catch-all for localized 404 handling
-│   │   ├── error.tsx        # Branded error boundary (no internal error leaks)
-│   │   ├── layout.tsx       # Locale shell, Google fonts, CSP nonce, providers, nav/footer
-│   │   ├── not-found.tsx    # Branded 404 page
-│   │   └── page.tsx         # Home page with 8 ordered section placeholders
-│   ├── globals.css          # Tailwind v4 setup, theme tokens, fluid typography
-│   ├── layout.tsx           # Root wrapper
-│   ├── robots.ts            # Env-driven robots.txt (excludes /admin)
-│   └── sitemap.ts           # Dynamic EN/AR sitemap.xml
+│   ├── api/                 # Hardened API routes (contact, testimonials)
+│   ├── feed.xml/ & ar/      # Localized RSS 2.0 feeds
+│   ├── [locale]/            # Localized App Router tree (en LTR / ar RTL)
+│   │   ├── admin/           # Deny-by-default admin placeholder (noindex)
+│   │   ├── blog/            # Safe Markdown notes index, [slug], OG image
+│   │   ├── projects/        # Projects index, [slug] case study, OG image
+│   │   └── page.tsx         # Landing page mounting ParticleStageLoader once
+│   ├── globals.css          # Theme tokens, data-stage transparency & scrims
+│   ├── robots.ts & sitemap.ts
 ├── components/
-│   ├── layout/              # Navbar, MobileNavDrawer, Footer, PageTransition
-│   ├── providers/           # ThemeProvider, SmoothScrollProvider (Lenis + MotionConfig)
-│   ├── sections/            # SectionPlaceholder + Hero..Contact ordered sections
-│   └── ui/                  # ThemeToggle, LanguageSwitcher, CustomCursor, AmbientCanvas
-├── data/                    # Typed bilingual mock data modules
-├── hooks/                   # Client hooks (useIsMobile, useScrolled, useEscapeKey)
-├── i18n/                    # next-intl routing, navigation helpers, request config
+│   ├── landing/             # Persistent WebGL stage (ParticleStage/Loader, useSceneDirector,
+│   │                        # mountParticleStage, stageFrame, stageRuntime, stageScheduler)
+│   ├── blog/                # Safe MarkdownBody, CopyCodeButton, ReadingProgressBar
+│   ├── layout/              # Navbar, MobileNavDrawer, Footer (masked wordmark + BackToTop)
+│   ├── providers/           # ThemeProvider, SmoothScrollProvider (Lenis + ScrollTrigger)
+│   ├── sections/            # Hero (SSR shell only), About, Projects, Experience,
+│   │                        # Services, Testimonials, Notes, Contact
+│   └── ui/                  # CustomCursor, LanguageSwitcher, ProjectVisual, ThemeToggle
 ├── lib/
-│   ├── actions/             # Server Actions for form submissions
-│   ├── api/                 # Shared route handler helpers
-│   ├── schemas/             # Zod validation schemas (contact, testimonial, admin)
-│   ├── auth.ts              # Deny-by-default /admin auth placeholder
-│   ├── constants.ts         # Centralized constants
-│   ├── data.ts              # Async data layer (ready for Supabase swap)
-│   ├── env.ts               # Zod-validated server/public env helpers
-│   ├── locale.ts            # Shared locale resolution helper
-│   ├── rate-limit.ts        # Swappable rate limiter abstraction
-│   ├── sanitize.ts          # Plain-text, HTML, and URL sanitization helpers
-│   ├── site.ts              # Canonical URL & SEO metadata helpers
-│   ├── submissions.ts       # Shared submission validation/sanitization pipeline
-│   └── utils.ts             # Classname merge helper
+│   ├── particles/           # ParticleSystem (ambient/shape aGroup split), director.ts,
+│   │                        # scenes.config.ts (LANDING_SCENES), particles.config.ts,
+│   │                        # shaders/ (snoise, vertex, fragment), targets/ (text, dust,
+│   │                        # computer, skillsConstellation, bust, ambient)
+│   ├── security/csp.ts      # Shared CSP builder for middleware.ts and next.config.ts
+│   └── data.ts, blog-utils.ts, rss.ts, schemas/, sanitize.ts, site.ts
 ├── messages/                # Translation dictionaries (en.json, ar.json)
-├── types/                   # TypeScript interfaces mirroring future DB tables
-└── middleware.ts            # CSP nonces, /admin auth guard, and locale routing
+└── middleware.ts            # Request-header CSP nonces, /admin guard, locale routing
 ```
 
-## Adding a Language String
+## Notes
 
-1. Add the key and translation to both `src/messages/en.json` and `src/messages/ar.json`.
-2. Consume it in Server Components with `getTranslations(...)` from `next-intl/server`, or in Client Components with `useTranslations(...)` from `next-intl`.
-
-## Swapping Mock Data for Supabase
-
-All pages read data exclusively through async functions in `src/lib/data.ts`.
-See `SECURITY.md` for the security architecture and the Phase 2 Supabase RLS, Auth, and Storage checklist.
+- **Adding a section shape**: Add a target provider under `src/lib/particles/targets/`, wire it in `targetCache.ts`, and update its `shape` entry in `LANDING_SCENES` (`src/lib/particles/scenes.config.ts`).
+- **Fallback mode**: `prefers-reduced-motion`, missing WebGL, or low-tier hardware sets `data-stage="off"` on `<html>`, skips mounting the canvas, and restores solid section backgrounds.
+- **Translations**: Keep matching keys in `src/messages/en.json` and `src/messages/ar.json`.
+- **Security**: `src/lib/security/csp.ts` is the single source of truth for CSP directives across `src/middleware.ts` and `next.config.ts`.

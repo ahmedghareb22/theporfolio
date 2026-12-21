@@ -5,7 +5,13 @@ export type DeviceTier = 'desktop' | 'tablet' | 'mobile' | 'low';
 
 export type ViewportBucket = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
-export type TargetProviderId = 'text' | 'dust' | 'computer' | 'skillsConstellation';
+export type TargetProviderId =
+  | 'text'
+  | 'dust'
+  | 'computer'
+  | 'skillsConstellation'
+  | 'bust'
+  | 'ambient';
 
 export type SceneId = 'name' | 'dust' | 'computer' | 'dust2' | 'stack' | 'handoff';
 
@@ -18,6 +24,8 @@ export type SceneCaptionKey =
   | 'handoffLabel';
 
 export type CaptionAnchor = 'center' | 'bottom';
+
+export type SceneSide = 'start' | 'end' | 'center';
 
 export interface WorldBounds {
   width: number;
@@ -62,12 +70,44 @@ export interface SceneDefinition {
   rotationSpeedY: number;
   /** Whether pointer position gently tilts this scene around Y/X */
   tiltByPointer?: boolean;
-  /** Optional fade-out flag (handoff scene dissolving alpha to 0) */
-  fadeOut?: boolean;
   /** Optional point-size multiplier while settled on this scene (defaults to 1) */
   sizeScale?: number;
   /** Duration weight in viewport-height units used to build timeline dynamically */
   scrollVh: number;
+}
+
+export interface SceneTiltConfig {
+  weight: number;
+  swayYawDeg: number;
+  swayPitchDeg: number;
+  idleDriftDeg: number;
+  idleDriftPeriodS: number;
+}
+
+/** Data-driven section scene definition consumed by the pure Scene Director. */
+export interface LandingSceneDefinition {
+  id: string;
+  anchor: string;
+  shape: TargetProviderId;
+  captionKey?: SceneCaptionKey;
+  /** Fraction [0..1] of the section height where the shape hold starts. */
+  holdStart: number;
+  /** Fraction [0..1] of the section height where the shape hold ends. */
+  holdEnd: number;
+  /** Horizontal alignment side relative to reading direction (LTR/RTL). */
+  side: SceneSide;
+  /** Optional ambient prominence boost [0..1] while active. */
+  ambientBoost?: number;
+  /** Optional desktop shape opacity multiplier (defaults to 1). */
+  shapeOpacity?: number;
+  /** Optional mobile shape opacity multiplier (defaults to shapeOpacity). */
+  mobileShapeOpacity?: number;
+  /** Optional point-size multiplier (defaults to 1). */
+  sizeScale?: number;
+  /** Optional idle noise multiplier (defaults to 1). */
+  noiseMultiplier?: number;
+  /** Optional interactive pointer sway & idle drift tuning. */
+  tilt?: SceneTiltConfig;
 }
 
 export interface ResolvedMorphState {
@@ -79,4 +119,9 @@ export interface ResolvedMorphState {
   tiltWeight: number;
   opacity: number;
   sizeScale: number;
+}
+
+export interface ParticleBudgetSplit {
+  ambientCount: number;
+  shapeCount: number;
 }

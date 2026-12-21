@@ -3,7 +3,6 @@ import { getTranslations } from 'next-intl/server';
 import { SECTION_IDS } from '@/lib/constants';
 import { getSiteSettings, getSkillLogos } from '@/lib/data';
 import { buildParticleScenes } from '@/lib/particles/scenes.config';
-import { HeroCanvasLoader } from './HeroCanvasLoader';
 import type { HeroProps, ParticleHeroCopy } from './hero.types';
 
 /**
@@ -67,8 +66,6 @@ export async function Hero({ locale }: HeroProps) {
         data-hero-fallback="false"
         className="group/stage hero-particle-stage relative h-[100svh] w-full overflow-hidden [touch-action:pan-y] data-[hero-fallback=true]:flex data-[hero-fallback=true]:h-auto data-[hero-fallback=true]:min-h-[100svh] data-[hero-fallback=true]:flex-col data-[hero-fallback=true]:items-center data-[hero-fallback=true]:justify-center data-[hero-fallback=true]:gap-12 data-[hero-fallback=true]:px-6 data-[hero-fallback=true]:py-28 data-[hero-fallback=true]:text-center"
       >
-        <HeroCanvasLoader copy={copy} locale={locale} />
-
         {/* Single debounced aria-live region updated on scene changes */}
         <p data-hero-live="" aria-live="polite" className="sr-only" />
 

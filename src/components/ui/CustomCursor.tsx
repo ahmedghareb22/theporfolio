@@ -32,6 +32,7 @@ export function CustomCursor() {
     });
 
     let isVisible = false;
+    let wasInteractive = false;
 
     const handlePointerMove = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
@@ -45,21 +46,33 @@ export function CustomCursor() {
       yTo(event.clientY);
 
       const target = event.target as HTMLElement | null;
-      const interactive = target?.closest(
-        'a, button, input, textarea, select, [role="button"]'
+      const isInteractive = Boolean(
+        target?.closest('a, button, input, textarea, select, [role="button"]')
       );
 
-      gsap.to(el, {
-        scale: interactive ? MOTION_CONFIG.CURSOR_ACTIVE_SCALE : 1,
-        duration: MOTION_CONFIG.CURSOR_SCALE_DURATION_S,
-        ease: 'power2.out',
-        overwrite: 'auto',
-      });
+      if (isInteractive !== wasInteractive) {
+        wasInteractive = isInteractive;
+        gsap.to(el, {
+          scale: isInteractive ? MOTION_CONFIG.CURSOR_ACTIVE_SCALE : 1,
+          duration: MOTION_CONFIG.CURSOR_SCALE_DURATION_S,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+      }
     };
 
     const handlePointerLeave = () => {
       isVisible = false;
       el.style.opacity = '0';
+      if (wasInteractive) {
+        wasInteractive = false;
+        gsap.to(el, {
+          scale: 1,
+          duration: MOTION_CONFIG.CURSOR_SCALE_DURATION_S,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        });
+      }
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -68,6 +81,7 @@ export function CustomCursor() {
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('mouseleave', handlePointerLeave);
+      gsap.killTweensOf(el);
     };
   }, []);
 

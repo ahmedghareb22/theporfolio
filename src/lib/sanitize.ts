@@ -52,3 +52,31 @@ export function isSafeExternalUrl(rawUrl: string): boolean {
     return false;
   }
 }
+
+/**
+ * Strict allow-check for project links and remote images.
+ * Permits only https: URLs with a non-empty host (rejects javascript:, data:, http:, etc.).
+ */
+export function isSafeHttpsUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return (
+      parsed.protocol === 'https:' &&
+      parsed.hostname.length > 0 &&
+      parsed.username === '' &&
+      parsed.password === ''
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Escapes HTML-significant characters so JSON-LD cannot break out of a script tag. */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}

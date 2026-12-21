@@ -1,92 +1,94 @@
 import type { Testimonial } from '@/types';
 
+/**
+ * PLACEHOLDER testimonials data (4 approved + 1 pending).
+ * Replace with real client quotes (or Supabase rows) once collected.
+ * The pending entry below MUST never be returned by `getTestimonials()`.
+ */
 export const mockTestimonials: Testimonial[] = [
   {
     id: 'test-1',
-    authorName: {
-      en: 'Tarek El-Masry',
-      ar: 'طارق المصري',
-    },
-    authorRole: {
+    name: 'Tarek El-Masry',
+    role: {
       en: 'Engineering Lead',
       ar: 'قائد فريق الهندسة',
     },
-    company: {
-      en: 'NileStack Digital Labs',
-      ar: 'مختبرات نايل ستاك الرقمية',
+    company: 'NileStack Digital Labs',
+    message: {
+      en: 'Placeholder: Ahmed jumped into our codebase quickly and shipped clean, well-typed Next.js features with great attention to RTL edge cases.',
+      ar: 'نص تجريبي: انضم أحمد إلى مشروعنا بسرعة وسلّم ميزات متقنة بـ Next.js مع اهتمام ملحوظ بتفاصيل دعم RTL.',
     },
-    quote: {
-      en: 'Ahmed stepped into our production codebase during his internship and shipped clean, well-typed Next.js features from week two. His attention to RTL edge cases saved our team dozens of hours.',
-      ar: 'انضم أحمد إلى بيئة العمل الإنتاجية خلال تدريبه وبدأ بتسليم ميزات متقنة بـ Next.js منذ الأسبوع الثاني. اهتمامه بتفاصيل دعم RTL وفّر على فريقنا عشرات الساعات.',
-    },
-    projectRef: 'khatwa-analytics-workspace',
+    rating: 5,
     status: 'approved',
     createdAt: '2026-01-12T10:00:00Z',
+    order: 1,
   },
   {
     id: 'test-2',
-    authorName: {
-      en: 'Nadia Al-Harbi',
-      ar: 'نادية الحربي',
-    },
-    authorRole: {
+    name: 'Nadia Al-Harbi',
+    role: {
       en: 'Head of Product Design',
       ar: 'رئيسة تصميم المنتجات',
     },
-    company: {
-      en: 'Mizan FinTech',
-      ar: 'ميزان للتقنية المالية',
+    company: 'Mizan FinTech',
+    message: {
+      en: 'Placeholder: Thoughtful typography, smooth interactions, and consistent Arabic readability made our design system feel effortless across every screen.',
+      ar: 'نص تجريبي: الطباعة المدروسة والتفاعلات السلسة وجودة القراءة العربية جعلت نظام التصميم لدينا متناسقاً وسهلاً على جميع الشاشات.',
     },
-    quote: {
-      en: 'Rarely do you find an engineer who treats typography, spacing, and Arabic readability with the same rigor as backend state management. Our design system feels effortless now.',
-      ar: 'نادراً ما تجد مهندساً يعامل التايبوجرافي والتباعد وجودة القراءة العربية بنفس الدقة التي يعامل بها إدارة الحالة. نظام التصميم لدينا أصبح سلساً للغاية.',
-    },
-    projectRef: 'mizan-design-system',
+    rating: 5,
     status: 'approved',
-    createdAt: '2026-06-15T14:20:00Z',
+    createdAt: '2026-03-18T14:20:00Z',
+    order: 2,
   },
   {
     id: 'test-3',
-    authorName: {
-      en: 'Daniel Mercer',
-      ar: 'دانيال ميرسر',
-    },
-    authorRole: {
+    name: 'Daniel Mercer',
+    role: {
       en: 'Creative Director',
       ar: 'المدير الإبداعي',
     },
-    company: {
-      en: 'Ruya Cultural Foundation',
-      ar: 'مؤسسة رؤيا الثقافية',
+    company: 'Ruya Cultural Foundation',
+    message: {
+      en: 'Placeholder: Translated our exhibition concept into a fast, expressive web experience without sacrificing accessibility or mobile frame rates.',
+      ar: 'نص تجريبي: نجح في تحويل فكرة معرضنا إلى تجربة ويب سريعة ومعبّرة دون التضحية بإمكانية الوصول أو سلاسة الأداء على الهواتف.',
     },
-    quote: {
-      en: 'Ahmed translated our architectural exhibition into a fast, tactile web experience without sacrificing accessibility or mobile frame rates.',
-      ar: 'نجح أحمد في تحويل معرضنا المعماري إلى تجربة ويب سريعة وملموسة دون التضحية بإمكانية الوصول أو سلاسة الأداء على الهواتف.',
-    },
-    projectRef: 'ruya-spatial-archive',
+    rating: 5,
     status: 'approved',
     createdAt: '2025-12-10T09:15:00Z',
+    order: 3,
   },
   {
     id: 'test-4',
-    authorName: {
-      en: 'Salma Hegazy',
-      ar: 'سلمى حجازي',
-    },
-    authorRole: {
+    name: 'Salma Hegazy',
+    role: {
       en: 'Operations Founder',
       ar: 'مؤسسة العمليات',
     },
-    company: {
-      en: 'Wasl Collective',
-      ar: 'مجموعة وصل الإبداعية',
+    company: 'Wasl Collective',
+    message: {
+      en: 'Placeholder: Clear communication from kickoff to launch. Our booking flow is much faster, easier to maintain, and works cleanly in both languages.',
+      ar: 'نص تجريبي: تواصل واضح من البداية حتى الإطلاق. مسار الحجز لدينا أصبح أسرع وأسهل في الصيانة ويعمل بسلاسة باللغتين.',
     },
-    quote: {
-      en: 'Our studio booking workflow went from fragile spreadsheets to a rock-solid automated platform. Communication was clear and every milestone landed on schedule.',
-      ar: 'انتقل نظام حجز الاستوديوهات لدينا من جداول متفرقة إلى منصة مؤتمتة وموثوقة. التواصل كان واضحاً وكل مرحلة سُلّمت في موعدها.',
-    },
-    projectRef: 'wasl-booking-engine',
+    rating: 4,
     status: 'approved',
     createdAt: '2025-09-02T16:40:00Z',
+    order: 4,
+  },
+  {
+    id: 'test-pending-internal',
+    name: 'Pending Reviewer',
+    role: {
+      en: 'Client',
+      ar: 'عميل',
+    },
+    company: 'Draft Studio',
+    message: {
+      en: 'Placeholder pending testimonial awaiting moderation review and must never render publicly.',
+      ar: 'شهادة تجريبية قيد المراجعة ويجب ألا تظهر للعامة أبداً.',
+    },
+    rating: 5,
+    status: 'pending',
+    createdAt: '2026-12-15T12:00:00Z',
+    order: 99,
   },
 ];

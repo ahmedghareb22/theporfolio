@@ -1,0 +1,23 @@
+/** Tunable motion and layout metrics for the Selected Work section & case study pages. */
+export const PROJECTS_CONFIG = {
+  previewWidthPx: 380,
+  previewHeightPx: 248,
+  previewOffsetX: 28,
+  previewOffsetY: 20,
+  previewLerpFactor: 0.14,
+  previewRotationFactor: 0.35,
+  previewMaxRotationDeg: 7,
+  previewScaleHidden: 0.88,
+  previewEnterDurationS: 0.32,
+  previewExitDurationS: 0.24,
+  previewViewportMarginPx: 20,
+  focusPreviewOffsetPx: 28,
+  dimOpacity: 0.35,
+  revealYOffsetPx: 36,
+  revealDurationS: 0.65,
+  revealStaggerS: 0.08,
+  revealScrollStart: 'top 86%',
+  parallaxYPercent: 10,
+  galleryStaggerS: 0.1,
+  maxStackChipsInRow: 4,
+} as const;

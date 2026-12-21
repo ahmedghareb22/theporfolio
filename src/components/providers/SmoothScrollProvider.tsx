@@ -2,9 +2,25 @@
 
 import { MotionConfig } from 'framer-motion';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react';
+import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { MOTION_CONFIG } from '@/lib/constants';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const LenisContext = createContext<Lenis | null>(null);
+
+export function useLenis(): Lenis | null {
+  return useContext(LenisContext);
+}
 
 interface SmoothScrollProviderProps {
   children: ReactNode;
@@ -12,14 +28,12 @@ interface SmoothScrollProviderProps {
 }
 
 export function SmoothScrollProvider({ children, dir }: SmoothScrollProviderProps) {
-  const lenisRef = useRef<Lenis | null>(null);
+  const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
     if (prefersReducedMotion) {
+      setLenisInstance(null);
       return;
     }
 
@@ -33,7 +47,8 @@ export function SmoothScrollProvider({ children, dir }: SmoothScrollProviderProp
       touchMultiplier: MOTION_CONFIG.LENIS_TOUCH_MULTIPLIER,
     });
 
-    lenisRef.current = lenis;
+    setLenisInstance(lenis);
+    lenis.on('scroll', ScrollTrigger.update);
 
     const tick = (time: number) => {
       lenis.raf(time * 1000);
@@ -41,13 +56,19 @@ export function SmoothScrollProvider({ children, dir }: SmoothScrollProviderProp
 
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
+    ScrollTrigger.refresh();
 
     return () => {
+      lenis.off('scroll', ScrollTrigger.update);
       gsap.ticker.remove(tick);
       lenis.destroy();
-      lenisRef.current = null;
+      setLenisInstance(null);
     };
-  }, [dir]);
+  }, [dir, prefersReducedMotion]);
 
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  return (
+    <LenisContext.Provider value={lenisInstance}>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </LenisContext.Provider>
+  );
 }

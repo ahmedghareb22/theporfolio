@@ -13,10 +13,10 @@ export const SECTION_IDS = {
   HERO: 'hero',
   ABOUT: 'about',
   PROJECTS: 'projects',
-  SKILLS: 'skills',
   EXPERIENCE: 'experience',
   SERVICES: 'services',
   TESTIMONIALS: 'testimonials',
+  NOTES: 'notes',
   CONTACT: 'contact',
 } as const;
 
@@ -56,10 +56,12 @@ export const THREE_CONFIG = {
 
 export const SECURITY_CONFIG = {
   ADMIN_SESSION_COOKIE: 'portfolio_admin_session',
-  MAX_JSON_BODY_BYTES: 16_384,
-  RATE_LIMIT_WINDOW_MS: 60_000,
+  MAX_JSON_BODY_BYTES: 8_192,
+  RATE_LIMIT_WINDOW_MS: 3_600_000,
   CONTACT_RATE_LIMIT_MAX: 5,
   TESTIMONIAL_RATE_LIMIT_MAX: 3,
+  MIN_FORM_FILL_MS: 3_000,
+  MAX_CLOCK_SKEW_MS: 5_000,
   HSTS_MAX_AGE_SECONDS: 63_072_000,
 } as const;
 

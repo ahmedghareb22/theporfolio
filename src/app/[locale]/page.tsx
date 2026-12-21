@@ -1,14 +1,16 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { ParticleStageLoader } from '@/components/landing';
 import {
   AboutSection,
   ContactSection,
   ExperienceSection,
   Hero,
+  NotesSection,
   ProjectsSection,
   ServicesSection,
-  SkillsSection,
   TestimonialsSection,
 } from '@/components/sections';
+import { getSiteSettings, getSkillLogos } from '@/lib/data';
 import { resolveLocale } from '@/lib/locale';
 import { buildPageMetadata } from '@/lib/site';
 import type { Metadata } from 'next';
@@ -39,16 +41,25 @@ export default async function HomePage({
   const resolvedLocale = resolveLocale(locale);
   setRequestLocale(resolvedLocale);
 
+  const [settings, skills] = await Promise.all([getSiteSettings(), getSkillLogos()]);
+
   return (
     <>
-      <Hero locale={resolvedLocale} />
-      <AboutSection />
-      <ProjectsSection />
-      <SkillsSection />
-      <ExperienceSection />
-      <ServicesSection />
-      <TestimonialsSection />
-      <ContactSection />
+      <ParticleStageLoader
+        locale={resolvedLocale}
+        name={settings.fullName[resolvedLocale]}
+        skills={skills}
+      />
+      <div data-landing-page="" className="relative z-10">
+        <Hero locale={resolvedLocale} />
+        <AboutSection locale={resolvedLocale} />
+        <ProjectsSection locale={resolvedLocale} />
+        <ExperienceSection locale={resolvedLocale} />
+        <ServicesSection locale={resolvedLocale} />
+        <TestimonialsSection locale={resolvedLocale} />
+        <NotesSection locale={resolvedLocale} />
+        <ContactSection locale={resolvedLocale} />
+      </div>
     </>
   );
 }

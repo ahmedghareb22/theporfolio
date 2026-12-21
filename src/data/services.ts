@@ -1,91 +1,116 @@
 import type { Service } from '@/types';
 
+/**
+ * PLACEHOLDER services data.
+ * Replace copy, deliverables, and stack items once final content is ready.
+ */
 export const mockServices: Service[] = [
   {
-    id: 'srv-1',
-    slug: 'web-application-engineering',
+    id: 'srv-frontend',
     title: {
-      en: 'Full-Stack Web Applications',
-      ar: 'تطوير تطبيقات الويب المتكاملة',
+      en: 'Frontend Development',
+      ar: 'تطوير الواجهات الأمامية',
     },
     summary: {
-      en: 'End-to-end production web products built with Next.js, strict TypeScript, and scalable database architectures.',
-      ar: 'بناء منتجات ويب إنتاجية متكاملة باستخدام Next.js وTypeScript وقواعد بيانات قابلة للتوسع.',
+      en: 'Placeholder: Fast, accessible, responsive web interfaces built with React, Next.js, TypeScript, and clean RTL/LTR parity.',
+      ar: 'نص تجريبي: واجهات ويب سريعة ومتجاوبة وسهلة الوصول مبنية بـ React وNext.js وTypeScript مع تكافؤ كامل بين العربية والإنجليزية.',
     },
-    deliverables: {
-      en: [
-        'App Router architecture & server-rendered data flows',
-        'Authentication, database modeling & API routes',
-        'SEO, Core Web Vitals & deployment readiness',
-      ],
-      ar: [
-        'هيكلة App Router وتدفقات البيانات من الخادم',
-        'المصادقة، نمذجة قواعد البيانات، وواجهات البرمجة',
-        'تهيئة محركات البحث وأداء Core Web Vitals والنشر',
-      ],
-    },
-    timeline: {
-      en: '4 – 8 weeks',
-      ar: '٤ – ٨ أسابيع',
-    },
+    deliverables: [
+      {
+        en: 'Responsive App Router pages & reusable UI primitives',
+        ar: 'صفحات متجاوبة ومكونات واجهة قابلة لإعادة الاستخدام',
+      },
+      {
+        en: 'Semantic HTML, keyboard navigation & WCAG AA contrast',
+        ar: 'بنية دلالية سليمة وتنقل بلوحة المفاتيح وتباين WCAG AA',
+      },
+      {
+        en: 'Bilingual typography & logical CSS RTL support',
+        ar: 'طباعة ثنائية اللغة ودعم كامل لاتجاه RTL بالخصائص المنطقية',
+      },
+    ],
+    stack: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS'],
     order: 1,
   },
   {
-    id: 'srv-2',
-    slug: 'bilingual-design-systems',
+    id: 'srv-fullstack',
     title: {
-      en: 'Bilingual Design Systems (EN/AR)',
-      ar: 'أنظمة التصميم ثنائية اللغة',
+      en: 'Full-Stack Web Apps',
+      ar: 'تطبيقات ويب متكاملة',
     },
     summary: {
-      en: 'Cohesive component libraries crafted with logical CSS, WCAG AA contrast, and seamless RTL/LTR parity.',
-      ar: 'مكتبات مكونات متناسقة تعتمد الخصائص المنطقية وتباين WCAG AA وتكافؤاً تاماً بين العربية والإنجليزية.',
+      en: 'Placeholder: End-to-end applications featuring authentication, typed database schemas, and secure APIs powered by Supabase, Firebase, or Prisma.',
+      ar: 'نص تجريبي: تطبيقات متكاملة تشمل المصادقة وقواعد البيانات الموثقة وواجهات البرمجة الآمنة باستخدام Supabase أو Firebase أو Prisma.',
     },
-    deliverables: {
-      en: [
-        'Design token architecture & dark/light theming',
-        'Accessible keyboard-navigable UI primitives',
-        'Typography pairing for Latin and Arabic scripts',
-      ],
-      ar: [
-        'منظومة متغيرات التصميم والوضع الداكن والفاتح',
-        'مكونات واجهة متاحة ومتوافقة مع لوحة المفاتيح',
-        'تناسق الخطوط للغتين العربية والإنجليزية',
-      ],
-    },
-    timeline: {
-      en: '2 – 4 weeks',
-      ar: '٢ – ٤ أسابيع',
-    },
+    deliverables: [
+      {
+        en: 'Authentication, authorization & row-level security setup',
+        ar: 'إعداد أنظمة المصادقة والصلاحيات وأمان البيانات',
+      },
+      {
+        en: 'Database modeling, migrations & validated API routes',
+        ar: 'نمذجة قواعد البيانات والترحيلات وواجهات برمجة محمية',
+      },
+      {
+        en: 'Admin workflows, form pipelines & deployment configuration',
+        ar: 'مسارات الإدارة ومعالجة النماذج وتجهيز بيئة النشر',
+      },
+    ],
+    stack: ['Supabase', 'Firebase', 'Prisma', 'PostgreSQL'],
     order: 2,
   },
   {
-    id: 'srv-3',
-    slug: 'interactive-brand-experiences',
+    id: 'srv-interactive',
     title: {
-      en: 'Interactive Frontend & Motion',
-      ar: 'واجهات تفاعلية وحركة احترافية',
+      en: 'Interactive & Animated Experiences',
+      ar: 'تجارب تفاعلية وحركة احترافية',
     },
     summary: {
-      en: 'Purposeful choreography, smooth scroll storytelling, and lightweight 3D accents that stay fast on every device.',
-      ar: 'حركة مدروسة وتمرير سلس ولمسات ثلاثية الأبعاد خفيفة تحافظ على سرعة الأداء على كافة الأجهزة.',
+      en: 'Placeholder: Purposeful scroll choreography, WebGL visuals, and smooth motion systems engineered to honor reduced-motion preferences.',
+      ar: 'نص تجريبي: حركة متزامنة مع التمرير ومؤثرات WebGL بصرية وتفاعلات سلسة تحترم تفضيلات تقليل الحركة.',
     },
-    deliverables: {
-      en: [
-        'GSAP & Framer Motion micro-interaction systems',
-        'Reduced-motion safe animation architecture',
-        'Selective WebGL / Three.js hero integration',
-      ],
-      ar: [
-        'تفاعلات دقيقة عبر GSAP وFramer Motion',
-        'احترام تفضيلات تقليل الحركة في كل العناصر',
-        'دمج انتقائي لعناصر Three.js في الواجهات',
-      ],
-    },
-    timeline: {
-      en: '2 – 5 weeks',
-      ar: '٢ – ٥ أسابيع',
-    },
+    deliverables: [
+      {
+        en: 'GSAP ScrollTrigger timelines & micro-interactions',
+        ar: 'تسلسلات GSAP ScrollTrigger وتفاعلات دقيقة',
+      },
+      {
+        en: 'Selective WebGL / Three.js hero & canvas scenes',
+        ar: 'مشاهد WebGL وThree.js انتقائية وخفيفة الأداء',
+      },
+      {
+        en: 'Live prefers-reduced-motion fallbacks & frame-rate tuning',
+        ar: 'بدائل فورية لتقليل الحركة وضبط سلاسة الإطارات',
+      },
+    ],
+    stack: ['GSAP', 'Three.js', 'WebGL', 'Framer Motion'],
     order: 3,
+  },
+  {
+    id: 'srv-performance',
+    title: {
+      en: 'Performance, Fixes & Redesigns',
+      ar: 'الأداء والإصلاحات وإعادة التصميم',
+    },
+    summary: {
+      en: 'Placeholder: Targeted audits, bug fixes, Core Web Vitals tuning, and modern UI refreshes for existing production websites.',
+      ar: 'نص تجريبي: تدقيق تقني وإصلاح الأعطال وتحسين سرعة التحميل وتحديث واجهات المواقع القائمة.',
+    },
+    deliverables: [
+      {
+        en: 'Bundle, image & rendering performance audits',
+        ar: 'تدقيق حجم الحزم والصور وأداء التصيير',
+      },
+      {
+        en: 'Accessibility remediation & cross-device bug fixes',
+        ar: 'معالجة ملاحظات إمكانية الوصول وإصلاح أعطال التوافق',
+      },
+      {
+        en: 'Visual modernization without disrupting core flows',
+        ar: 'تحديث بصري عصري دون التأثير على المسارات الأساسية',
+      },
+    ],
+    stack: ['Core Web Vitals', 'Accessibility', 'Audits', 'UI Refresh'],
+    order: 4,
   },
 ];

@@ -1,6 +1,11 @@
+import { SECTION_IDS } from '@/lib/constants';
 import { PARTICLES_CONFIG } from './particles.config';
 import { smoothstep } from './seeded-random';
-import type { ResolvedMorphState, SceneDefinition } from './particles.types';
+import type {
+  LandingSceneDefinition,
+  ResolvedMorphState,
+  SceneDefinition,
+} from './particles.types';
 
 interface DraftScene
   extends Omit<SceneDefinition, 'enter' | 'settle' | 'exit' | 'captionWindow'> {
@@ -9,8 +14,9 @@ interface DraftScene
 }
 
 /**
- * Builds the ordered, normalized [0..1] particle timeline dynamically from
- * per-scene viewport-height budgets: name -> dust -> computer -> dust2 -> stack -> handoff.
+ * Builds the ordered, normalized [0..1] hero internal timeline dynamically from
+ * per-scene viewport-height budgets: name -> dust -> computer -> dust2 -> stack -> handoff (dust).
+ * The final handoff disperses to dust at full opacity so the stage flows into #about.
  */
 export function buildParticleScenes(): readonly SceneDefinition[] {
   const { scroll, motion, stack, handoff } = PARTICLES_CONFIG;
@@ -81,9 +87,8 @@ export function buildParticleScenes(): readonly SceneDefinition[] {
       targetProvider: 'dust',
       captionKey: 'handoffLabel',
       noiseMultiplier: handoff.noiseMultiplier,
-      rotationSpeedY: 0.02,
+      rotationSpeedY: 0.018,
       tiltByPointer: false,
-      fadeOut: true,
       scrollVh: scroll.handoffVh,
       morphFraction: 0.85,
     },
@@ -112,28 +117,130 @@ export function buildParticleScenes(): readonly SceneDefinition[] {
       : undefined;
 
     const { morphFraction: _mf, captionRange: _cr, ...rest } = draft;
-    return {
-      ...rest,
-      enter,
-      settle,
-      exit,
-      ...(captionWindow ? { captionWindow } : {}),
-    };
+    return { ...rest, enter, settle, exit, ...(captionWindow ? { captionWindow } : {}) };
   });
 }
 
 export const PARTICLE_SCENES: readonly SceneDefinition[] = buildParticleScenes();
 
-/** Computes total scroll length in vh from the active scene list (no hardcoded totals). */
+/**
+ * Data-driven registry binding landing sections to particle shapes.
+ * Adding a new section scene later requires only editing this list + a target.
+ */
+export const LANDING_SCENES: readonly LandingSceneDefinition[] = [
+  {
+    id: 'hero',
+    anchor: SECTION_IDS.HERO,
+    shape: 'dust',
+    holdStart: 0,
+    holdEnd: 0.98,
+    side: 'center',
+    ambientBoost: 0,
+    shapeOpacity: 1,
+    sizeScale: 1,
+    noiseMultiplier: PARTICLES_CONFIG.handoff.noiseMultiplier,
+  },
+  {
+    id: 'about',
+    anchor: SECTION_IDS.ABOUT,
+    shape: 'bust',
+    holdStart: 0.16,
+    holdEnd: 0.68,
+    side: 'end',
+    ambientBoost: 0.15,
+    shapeOpacity: 0.96,
+    mobileShapeOpacity: PARTICLES_CONFIG.bust.mobileAlphaScale,
+    sizeScale: PARTICLES_CONFIG.bust.sizeScale,
+    noiseMultiplier: PARTICLES_CONFIG.bust.noiseMultiplier,
+    tilt: {
+      weight: 1,
+      swayYawDeg: PARTICLES_CONFIG.bust.swayYawDeg,
+      swayPitchDeg: PARTICLES_CONFIG.bust.swayPitchDeg,
+      idleDriftDeg: PARTICLES_CONFIG.bust.idleDriftDeg,
+      idleDriftPeriodS: PARTICLES_CONFIG.bust.idleDriftPeriodS,
+    },
+  },
+  {
+    id: 'projects',
+    anchor: SECTION_IDS.PROJECTS,
+    shape: 'ambient',
+    holdStart: 0.2,
+    holdEnd: 0.8,
+    side: 'center',
+    ambientBoost: 0.5,
+    shapeOpacity: PARTICLES_CONFIG.ambientScene.alpha,
+    sizeScale: PARTICLES_CONFIG.ambientScene.sizeScale,
+    noiseMultiplier: PARTICLES_CONFIG.ambientScene.noiseMultiplier,
+  },
+  {
+    id: 'experience',
+    anchor: SECTION_IDS.EXPERIENCE,
+    shape: 'ambient',
+    holdStart: 0.2,
+    holdEnd: 0.8,
+    side: 'center',
+    ambientBoost: 0.55,
+    shapeOpacity: PARTICLES_CONFIG.ambientScene.alpha,
+    sizeScale: PARTICLES_CONFIG.ambientScene.sizeScale,
+    noiseMultiplier: PARTICLES_CONFIG.ambientScene.noiseMultiplier,
+  },
+  {
+    id: 'services',
+    anchor: SECTION_IDS.SERVICES,
+    shape: 'ambient',
+    holdStart: 0.2,
+    holdEnd: 0.8,
+    side: 'center',
+    ambientBoost: 0.55,
+    shapeOpacity: PARTICLES_CONFIG.ambientScene.alpha,
+    sizeScale: PARTICLES_CONFIG.ambientScene.sizeScale,
+    noiseMultiplier: PARTICLES_CONFIG.ambientScene.noiseMultiplier,
+  },
+  {
+    id: 'testimonials',
+    anchor: SECTION_IDS.TESTIMONIALS,
+    shape: 'ambient',
+    holdStart: 0.2,
+    holdEnd: 0.8,
+    side: 'center',
+    ambientBoost: 0.55,
+    shapeOpacity: PARTICLES_CONFIG.ambientScene.alpha,
+    sizeScale: PARTICLES_CONFIG.ambientScene.sizeScale,
+    noiseMultiplier: PARTICLES_CONFIG.ambientScene.noiseMultiplier,
+  },
+  {
+    id: 'notes',
+    anchor: SECTION_IDS.NOTES,
+    shape: 'ambient',
+    holdStart: 0.2,
+    holdEnd: 0.8,
+    side: 'center',
+    ambientBoost: 0.55,
+    shapeOpacity: PARTICLES_CONFIG.ambientScene.alpha,
+    sizeScale: PARTICLES_CONFIG.ambientScene.sizeScale,
+    noiseMultiplier: PARTICLES_CONFIG.ambientScene.noiseMultiplier,
+  },
+  {
+    id: 'contact',
+    anchor: SECTION_IDS.CONTACT,
+    shape: 'ambient',
+    holdStart: 0.2,
+    holdEnd: 0.8,
+    side: 'center',
+    ambientBoost: 0.65,
+    shapeOpacity: PARTICLES_CONFIG.ambientScene.alpha,
+    sizeScale: PARTICLES_CONFIG.ambientScene.sizeScale,
+    noiseMultiplier: PARTICLES_CONFIG.ambientScene.noiseMultiplier,
+  },
+];
+
 export function getTotalScrollVh(
   scenes: readonly SceneDefinition[] = PARTICLE_SCENES
 ): number {
   return scenes.reduce((sum, scene) => sum + scene.scrollVh, 0);
 }
 
-/**
- * Resolves the active scene pair and interpolated morph/noise/rotation/opacity.
- */
+/** Resolves the active hero scene pair and interpolated morph/noise/rotation/size. */
 export function resolveSceneMorph(
   progress: number,
   scenes: readonly SceneDefinition[] = PARTICLE_SCENES
@@ -148,28 +255,21 @@ export function resolveSceneMorph(
 
     if (progress <= curr.exit || i === scenes.length - 1) {
       const morphT = smoothstep(curr.enter, curr.settle, progress);
-      const noiseMultiplier =
-        prev.noiseMultiplier + (curr.noiseMultiplier - prev.noiseMultiplier) * morphT;
-      const rotationSpeedY =
-        prev.rotationSpeedY + (curr.rotationSpeedY - prev.rotationSpeedY) * morphT;
       const prevTilt = prev.tiltByPointer ? 1 : 0;
       const currTilt = curr.tiltByPointer ? 1 : 0;
-      const tiltWeight = prevTilt + (currTilt - prevTilt) * morphT;
-      const opacity = curr.fadeOut
-        ? 1 - smoothstep(curr.enter + (curr.exit - curr.enter) * 0.12, curr.exit, progress)
-        : 1;
       const prevSize = prev.sizeScale ?? 1;
       const currSize = curr.sizeScale ?? 1;
-      const sizeScale = prevSize + (currSize - prevSize) * morphT;
       return {
         fromScene: prev,
         toScene: curr,
         morphT,
-        noiseMultiplier,
-        rotationSpeedY,
-        tiltWeight,
-        opacity,
-        sizeScale,
+        noiseMultiplier:
+          prev.noiseMultiplier + (curr.noiseMultiplier - prev.noiseMultiplier) * morphT,
+        rotationSpeedY:
+          prev.rotationSpeedY + (curr.rotationSpeedY - prev.rotationSpeedY) * morphT,
+        tiltWeight: prevTilt + (currTilt - prevTilt) * morphT,
+        opacity: 1,
+        sizeScale: prevSize + (currSize - prevSize) * morphT,
       };
     }
   }
@@ -182,12 +282,11 @@ export function resolveSceneMorph(
     noiseMultiplier: last.noiseMultiplier,
     rotationSpeedY: last.rotationSpeedY,
     tiltWeight: last.tiltByPointer ? 1 : 0,
-    opacity: last.fadeOut ? 0 : 1,
+    opacity: 1,
     sizeScale: last.sizeScale ?? 1,
   };
 }
 
-/** Computes smooth caption opacity for a scene at normalized scroll progress. */
 export function getCaptionOpacity(scene: SceneDefinition, progress: number): number {
   const windowRange = scene.captionWindow;
   if (!windowRange) return 0;
@@ -198,7 +297,6 @@ export function getCaptionOpacity(scene: SceneDefinition, progress: number): num
   return 1;
 }
 
-/** Computes fade-out opacity for static identity copy shown during the opening scene. */
 export function getIdentityOpacity(
   progress: number,
   scenes: readonly SceneDefinition[] = PARTICLE_SCENES

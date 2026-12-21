@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const projectEntries: MetadataRoute.Sitemap = projects.flatMap((project) =>
     routing.locales.map((locale) => ({
       url: getLocalizedUrl(locale, `${ROUTES.PROJECTS}/${project.slug}`),
-      lastModified: new Date(project.updatedAt),
+      lastModified: project.updatedAt ? new Date(project.updatedAt) : now,
       changeFrequency: 'monthly',
       priority: 0.7,
     }))
@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const postEntries: MetadataRoute.Sitemap = posts.flatMap((post) =>
     routing.locales.map((locale) => ({
       url: getLocalizedUrl(locale, `${ROUTES.BLOG}/${post.slug}`),
-      lastModified: new Date(post.updatedAt),
+      lastModified: new Date(post.updatedAt ?? post.publishedAt),
       changeFrequency: 'monthly',
       priority: 0.7,
     }))

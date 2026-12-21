@@ -52,6 +52,14 @@ export async function generateMetadata({
     metadataBase: new URL(siteUrl),
     title: t('homeTitle'),
     description: t('homeDescription'),
+    alternates: {
+      types: {
+        'application/rss+xml': [
+          { url: `${siteUrl}/feed.xml`, title: 'RSS Feed (English)' },
+          { url: `${siteUrl}/ar/feed.xml`, title: 'خلاصة RSS (العربية)' },
+        ],
+      },
+    },
     openGraph: {
       title: t('homeTitle'),
       description: t('homeDescription'),

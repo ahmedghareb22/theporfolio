@@ -1,165 +1,316 @@
 import type { Project } from '@/types';
 
+/**
+ * PLACEHOLDER PROJECT DATA — Replace copy, years, URLs, and images with real
+ * case study details (or load from Supabase / GitHub import in a later phase).
+ */
 export const mockProjects: Project[] = [
   {
-    id: 'proj-1',
-    slug: 'khatwa-analytics-workspace',
+    id: 'proj-wag-and-wander',
+    slug: 'wag-and-wander',
     title: {
-      en: 'Khatwa Analytics Workspace',
-      ar: 'منصة خطوة لتحليلات المنتجات',
+      en: 'Wag & Wander',
+      ar: 'واج آند واندر',
     },
-    summary: {
-      en: 'Multi-tenant SaaS analytics dashboard engineered for sub-50ms filter transitions and real-time cohort exploration.',
-      ar: 'لوحة تحليلات متعددة المستأجرين مصممة لاستجابة فورية دون ٥٠ مللي ثانية واستكشاف سلوك المستخدمين لحظياً.',
-    },
-    description: {
-      en: 'Designed and built a modular analytics interface featuring virtualized data tables, keyboard-first command navigation, and optimistic workspace sharing backed by PostgreSQL.',
-      ar: 'تصميم وبناء واجهة تحليلات معيارية تتضمن جداول بيانات افتراضية، وتنقلاً سريعاً عبر لوحة المفاتيح، ومشاركة فورية لمساحات العمل.',
-    },
-    role: {
-      en: 'Lead Frontend & Full-Stack Engineer',
-      ar: 'مهندس واجهات أمامية وتطوير متكامل',
-    },
-    client: {
-      en: 'Khatwa Cloud',
-      ar: 'خطوة كلاود',
+    category: {
+      en: 'E-commerce / Pet care',
+      ar: 'متجر إلكتروني / رعاية حيوانات أليفة',
     },
     year: 2026,
-    category: 'fullstack',
-    stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'PostgreSQL', 'GSAP'],
-    featured: true,
-    liveUrl: 'https://example.com/khatwa',
-    repoUrl: 'https://github.com/example/khatwa',
-    coverAlt: {
-      en: 'Khatwa Analytics Workspace interface preview',
-      ar: 'معاينة واجهة منصة خطوة للتحليلات',
-    },
-    metrics: {
-      en: 'Reduced median dashboard load time by 62% across 14k weekly sessions.',
-      ar: 'تقليص زمن تحميل لوحة التحكم بنسبة ٦٢٪ عبر ١٤ ألف جلسة أسبوعية.',
-    },
-    publishedAt: '2026-08-14',
-    createdAt: '2026-08-14T10:00:00Z',
-    updatedAt: '2026-09-01T12:00:00Z',
-  },
-  {
-    id: 'proj-2',
-    slug: 'mizan-design-system',
-    title: {
-      en: 'Mizan Bilingual Design System',
-      ar: 'نظام تصميم ميزان ثنائي اللغة',
+    role: {
+      en: 'Frontend & Full-Stack Developer',
+      ar: 'مطور واجهات أمامية وتطوير متكامل',
     },
     summary: {
-      en: 'Accessible RTL/LTR component library and token pipeline built for Arabic-first and English enterprise web apps.',
-      ar: 'مكتبة مكونات متوافقة مع الاتجاهين العربي والإنجليزي مع منظومة متغيرات تصميم موحدة لتطبيقات المؤسسات.',
+      en: 'Placeholder copy: A warm, friendly storefront and care-booking platform for a modern pet brand covering daycare, grooming, and curated boutique products.',
+      ar: 'محتوى تجريبي: منصة متجر إلكتروني وحجز خدمات رعاية لعلامة متخصصة بالحيوانات الأليفة تشمل الحضانة والعناية والمنتجات المختارة.',
     },
-    description: {
-      en: 'Architected 38 accessible UI primitives using CSS logical properties, automated contrast checks, and synchronized Figma-to-code design tokens.',
-      ar: 'بناء ٣٨ مكوناً قياسياً باستخدام الخصائص المنطقية في CSS وفحوصات التباين التلقائية ومزامنة متغيرات التصميم.',
+    problem: {
+      en: 'Placeholder copy: Pet owners had to message separately for daycare slots, grooming times, and product stock, causing slow bookings and missed orders.',
+      ar: 'محتوى تجريبي: كان أصحاب الحيوانات يضطرون للتواصل بشكل منفصل لمعرفة مواعيد الحضانة والعناية وتوفر المنتجات، مما كان يبطئ الحجوزات والطلبات.',
     },
-    role: {
-      en: 'Design Systems Engineer',
-      ar: 'مهندس أنظمة التصميم',
+    solution: {
+      en: 'Placeholder copy: Combined a streamlined shopping catalog with unified service booking flows, clear pricing, and mobile-first navigation tailored for busy owners.',
+      ar: 'محتوى تجريبي: تم دمج كتالوج تسوق بسيط مع خطوات حجز موحدة للخدمات وتسعير واضح وتجربة استخدام سلسة على الهاتف.',
     },
-    client: {
-      en: 'Mizan FinTech',
-      ar: 'ميزان للتقنية المالية',
+    features: {
+      en: [
+        'Bilingual boutique catalog with instant category filtering',
+        'Unified daycare and grooming booking flow',
+        'Mobile-first cart and checkout experience',
+        'Admin-ready product and service data structure',
+      ],
+      ar: [
+        'كتالوج متجر ثنائي اللغة مع تصفية فورية حسب الفئة',
+        'مسار حجز موحد لخدمات الحضانة والعناية',
+        'سلة تسوق وإتمام طلب مصممة للهاتف أولاً',
+        'بنية بيانات جاهزة للربط بلوحة الإدارة',
+      ],
+    },
+    stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Supabase'],
+    cover: {
+      kind: 'placeholder',
+      seed: 'wag-and-wander-cover',
+      from: '#ea580c',
+      to: '#fb7185',
+      pattern: 'dots',
+    },
+    gallery: [
+      {
+        kind: 'placeholder',
+        seed: 'wag-and-wander-shop',
+        from: '#f97316',
+        to: '#f43f5e',
+        pattern: 'grid',
+      },
+      {
+        kind: 'placeholder',
+        seed: 'wag-and-wander-booking',
+        from: '#c2410c',
+        to: '#fb923c',
+        pattern: 'waves',
+      },
+      {
+        kind: 'placeholder',
+        seed: 'wag-and-wander-mobile',
+        from: '#e11d48',
+        to: '#fb7185',
+        pattern: 'lines',
+      },
+    ],
+    featured: true,
+    order: 1,
+    updatedAt: '2026-10-01T10:00:00Z',
+  },
+  {
+    id: 'proj-super-studio',
+    slug: 'super-studio',
+    title: {
+      en: 'Super Studio',
+      ar: 'سوبر ستوديو',
+    },
+    category: {
+      en: 'Agency website',
+      ar: 'موقع وكالة رقمية',
     },
     year: 2026,
-    category: 'design-system',
-    stack: ['React 19', 'TypeScript', 'Tailwind CSS', 'Radix UI', 'Storybook'],
-    featured: true,
-    liveUrl: 'https://example.com/mizan',
-    coverAlt: {
-      en: 'Mizan Bilingual Design System component grid',
-      ar: 'شبكة مكونات نظام تصميم ميزان ثنائي اللغة',
-    },
-    metrics: {
-      en: 'Adopted across 4 product squads, cutting new feature UI delivery time by 40%.',
-      ar: 'تم اعتماده في ٤ فرق تطوير، مما قلص وقت تسليم الواجهات بنسبة ٤٠٪.',
-    },
-    publishedAt: '2026-05-20',
-    createdAt: '2026-05-20T09:00:00Z',
-    updatedAt: '2026-06-10T15:30:00Z',
-  },
-  {
-    id: 'proj-3',
-    slug: 'ruya-spatial-archive',
-    title: {
-      en: 'Ruya Architectural Archive',
-      ar: 'أرشيف رؤيا المعماري التفاعلي',
+    role: {
+      en: 'Frontend Developer & Motion Engineer',
+      ar: 'مطور واجهات أمامية وحركة تفاعلية',
     },
     summary: {
-      en: 'Interactive WebGL exhibition showcasing contemporary Middle Eastern brutalist and modernist architecture.',
-      ar: 'معرض تفاعلي بتقنية WebGL يستعرض العمارة الحديثة والمعاصرة في المنطقة بأسلوب بصري غامر.',
+      en: 'Placeholder copy: A bold digital agency site presenting social media campaigns, creative production, and technical web solutions in one cohesive showcase.',
+      ar: 'محتوى تجريبي: موقع وكالة رقمية جريء يستعرض حملات التواصل الاجتماعي والإنتاج الإبداعي والحلول التقنية في تجربة بصرية متماسكة.',
     },
-    description: {
-      en: 'Combined smooth inertial scrolling with a lightweight Three.js camera rig and instant editorial case study transitions.',
-      ar: 'دمج التمرير السلس مع مشاهد ثلاثية الأبعاد خفيفة الوزن وانتقالات تحريرية سريعة بين دراسات الحالة.',
+    problem: {
+      en: 'Placeholder copy: The agency needed a single credible online home to highlight both creative social work and engineering capabilities without cluttering the story.',
+      ar: 'محتوى تجريبي: احتاجت الوكالة إلى واجهة رقمية موحدة تبرز أعمال السوشيال ميديا والإبداع بجانب القدرات التقنية بدون تشتيت.',
     },
-    role: {
-      en: 'Creative Frontend Developer',
-      ar: 'مطور واجهات إبداعية',
+    solution: {
+      en: 'Placeholder copy: Built an expressive, high-contrast editorial site with paced scroll reveals, clear service pillars, and fast bilingual routing.',
+      ar: 'محتوى تجريبي: تم بناء موقع تحريري واضح بتباين قوي وانتقالات مدروسة مع التمرير وهيكلة واضحة للخدمات ودعم سريع للغتين.',
     },
-    client: {
-      en: 'Ruya Cultural Foundation',
-      ar: 'مؤسسة رؤيا الثقافية',
+    features: {
+      en: [
+        'Editorial showcase for campaigns and web builds',
+        'Choreographed GSAP scroll transitions with reduced-motion support',
+        'Clear service pillars and structured inquiry path',
+        'Full RTL and LTR layout parity',
+      ],
+      ar: [
+        'عرض تحريري للحملات والمشاريع البرمجية',
+        'انتقالات GSAP متناغمة مع احترام تقليل الحركة',
+        'عرض واضح لمحاور الخدمات ومسار تواصل مباشر',
+        'توافق كامل بين الاتجاهين العربي والإنجليزي',
+      ],
     },
-    year: 2025,
-    category: 'frontend',
-    stack: ['Next.js', 'Three.js', 'React Three Fiber', 'Lenis', 'Framer Motion'],
+    stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'GSAP'],
+    cover: {
+      kind: 'placeholder',
+      seed: 'super-studio-cover',
+      from: '#7c3aed',
+      to: '#2563eb',
+      pattern: 'grid',
+    },
+    gallery: [
+      {
+        kind: 'placeholder',
+        seed: 'super-studio-services',
+        from: '#6d28d9',
+        to: '#4f46e5',
+        pattern: 'lines',
+      },
+      {
+        kind: 'placeholder',
+        seed: 'super-studio-campaigns',
+        from: '#4338ca',
+        to: '#3b82f6',
+        pattern: 'dots',
+      },
+      {
+        kind: 'placeholder',
+        seed: 'super-studio-contact',
+        from: '#5b21b6',
+        to: '#1d4ed8',
+        pattern: 'waves',
+      },
+    ],
     featured: true,
-    liveUrl: 'https://example.com/ruya',
-    coverAlt: {
-      en: 'Ruya Architectural Archive 3D gallery view',
-      ar: 'عرض ثلاثي الأبعاد لأرشيف رؤيا المعماري',
-    },
-    metrics: {
-      en: 'Maintained 60fps interaction budgets with a 98 Lighthouse performance score.',
-      ar: 'الحفاظ على سلاسة ٦٠ إطاراً في الثانية مع نتيجة أداء ٩٨ على Lighthouse.',
-    },
-    publishedAt: '2025-11-04',
-    createdAt: '2025-11-04T08:00:00Z',
-    updatedAt: '2025-12-02T11:00:00Z',
+    order: 2,
+    updatedAt: '2026-09-12T10:00:00Z',
   },
   {
-    id: 'proj-4',
-    slug: 'wasl-booking-engine',
+    id: 'proj-coach-gym',
+    slug: 'coach-gym',
     title: {
-      en: 'Wasl Studio Booking Engine',
-      ar: 'محرك حجز استوديوهات وصل',
+      en: 'Coach Gym',
+      ar: 'كوتش جيم',
     },
-    summary: {
-      en: 'Full-stack scheduling, availability locking, and automated invoicing platform for independent creative studios.',
-      ar: 'منصة متكاملة لجدولة المواعيد وحجز الاستوديوهات وإصدار الفواتير آلياً.',
-    },
-    description: {
-      en: 'Implemented transactional slot reservations, timezone-safe calendar rendering, and bilingual email receipts in Next.js App Router.',
-      ar: 'تنفيذ نظام حجز فوري يمنع التعارض الزمني مع دعم كامل للمناطق الزمنية وإشعارات ثنائية اللغة.',
-    },
-    role: {
-      en: 'Full-Stack Developer',
-      ar: 'مطور تطبيقات ويب متكاملة',
-    },
-    client: {
-      en: 'Wasl Collective',
-      ar: 'مجموعة وصل الإبداعية',
+    category: {
+      en: 'Fitness website',
+      ar: 'موقع لياقة بدنية',
     },
     year: 2025,
-    category: 'fullstack',
-    stack: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS'],
-    featured: false,
-    repoUrl: 'https://github.com/example/wasl',
-    coverAlt: {
-      en: 'Wasl Studio Booking calendar interface',
-      ar: 'واجهة تقويم محرك حجز استوديوهات وصل',
+    role: {
+      en: 'Frontend Developer',
+      ar: 'مطور واجهات أمامية',
     },
-    metrics: {
-      en: 'Processed 1,800+ studio bookings in the first quarter with zero double-bookings.',
-      ar: 'معالجة أكثر من ١٨٠٠ حجز خلال الربع الأول دون أي تعارض في المواعيد.',
+    summary: {
+      en: 'Placeholder copy: An energetic gym website highlighting training programs, membership tiers, class schedules, and direct trial sign-up.',
+      ar: 'محتوى تجريبي: موقع نادي رياضي حيوي يعرض البرامج التدريبية وباقات الاشتراك وجداول الحصص والتسجيل السريع لحصة تجريبية.',
     },
-    publishedAt: '2025-07-18',
-    createdAt: '2025-07-18T14:00:00Z',
-    updatedAt: '2025-08-05T16:45:00Z',
+    problem: {
+      en: 'Placeholder copy: Prospective members struggled to compare plans and locate class schedules on mobile, leading to drop-offs before contacting the gym.',
+      ar: 'محتوى تجريبي: كان المشتركون المحتملون يجدون صعوبة في مقارنة الباقات ومعرفة مواعيد الحصص عبر الهاتف قبل التواصل مع النادي.',
+    },
+    solution: {
+      en: 'Placeholder copy: Crafted a crisp, high-energy landing experience with readable plan comparisons, quick schedule scanning, and bold typographic hierarchy.',
+      ar: 'محتوى تجريبي: تم تصميم تجربة واضحة وحيوية بمقارنة سهلة للباقات وجدول حصص سريع القراءة وتسلسل بصري قوي.',
+    },
+    features: {
+      en: [
+        'Side-by-side membership plan comparison',
+        'Scannable weekly training schedule layout',
+        'High-contrast athletic palette in dark and light views',
+        'Lightweight motion tuned for mobile performance',
+      ],
+      ar: [
+        'مقارنة مباشرة وواضحة بين باقات الاشتراك',
+        'عرض منظم وسهل القراءة لجدول التدريب الأسبوعي',
+        'ألوان رياضية عالية التباين ومريحة للقراءة',
+        'حركة خفيفة محسّنة للأداء على الهواتف',
+      ],
+    },
+    stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'GSAP'],
+    cover: {
+      kind: 'placeholder',
+      seed: 'coach-gym-cover',
+      from: '#65a30d',
+      to: '#14532d',
+      pattern: 'lines',
+    },
+    gallery: [
+      {
+        kind: 'placeholder',
+        seed: 'coach-gym-programs',
+        from: '#84cc16',
+        to: '#166534',
+        pattern: 'grid',
+      },
+      {
+        kind: 'placeholder',
+        seed: 'coach-gym-plans',
+        from: '#4d7c0f',
+        to: '#052e16',
+        pattern: 'dots',
+      },
+      {
+        kind: 'placeholder',
+        seed: 'coach-gym-schedule',
+        from: '#3f6212',
+        to: '#14532d',
+        pattern: 'waves',
+      },
+    ],
+    featured: true,
+    order: 3,
+    updatedAt: '2025-11-20T10:00:00Z',
+  },
+  {
+    id: 'proj-maktabat-al-safwa',
+    slug: 'maktabat-al-safwa',
+    title: {
+      en: 'Maktabat Al-Safwa',
+      ar: 'مكتبة الصفوة',
+    },
+    category: {
+      en: 'Business website',
+      ar: 'موقع تجاري / مكتبة',
+    },
+    year: 2025,
+    role: {
+      en: 'Frontend & Full-Stack Developer',
+      ar: 'مطور واجهات أمامية وتطوير متكامل',
+    },
+    summary: {
+      en: 'Placeholder copy: A calm, reading-first website for a local bookstore and library showcasing curated collections, stationery, and branch details.',
+      ar: 'محتوى تجريبي: موقع هادئ يركز على القراءة لمكتبة محلية يعرض المجموعات المختارة والأدوات المكتبية وتفاصيل الفروع.',
+    },
+    problem: {
+      en: 'Placeholder copy: Readers had no quick online way to browse categories, check seasonal book lists, or find branch hours and contact info.',
+      ar: 'محتوى تجريبي: لم يكن لدى القراء وسيلة سريعة عبر الإنترنت لتصفح الأقسام أو القوائم الموسمية أو معرفة مواعيد الفروع ووسائل التواصل.',
+    },
+    solution: {
+      en: 'Placeholder copy: Delivered a warm, typography-driven web presence with Arabic-first readability, organized category shelves, and clear inquiry details.',
+      ar: 'محتوى تجريبي: تم تقديم موقع دافئ يركز على وضوح الخط العربي وتنظيم الأقسام وتسهيل الوصول لبيانات الفروع والتواصل.',
+    },
+    features: {
+      en: [
+        'Arabic-first typographic layout and balanced RTL spacing',
+        'Organized book and stationery category shelves',
+        'Fast static generation for instant page loads',
+        'Structured data schema prepared for future catalog sync',
+      ],
+      ar: [
+        'تصميم يولي أولوية للخط العربي وتوازن المسافات في RTL',
+        'أقسام منظمة للكتب والأدوات المكتبية',
+        'توليد ثابت سريع لفتح الصفحات فوراً',
+        'بنية بيانات مجهزة لمزامنة الكتالوج مستقبلاً',
+      ],
+    },
+    stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Supabase'],
+    cover: {
+      kind: 'placeholder',
+      seed: 'maktabat-al-safwa-cover',
+      from: '#d97706',
+      to: '#451a03',
+      pattern: 'waves',
+    },
+    gallery: [
+      {
+        kind: 'placeholder',
+        seed: 'maktabat-al-safwa-shelves',
+        from: '#b45309',
+        to: '#78350f',
+        pattern: 'grid',
+      },
+      {
+        kind: 'placeholder',
+        seed: 'maktabat-al-safwa-books',
+        from: '#f59e0b',
+        to: '#78350f',
+        pattern: 'dots',
+      },
+      {
+        kind: 'placeholder',
+        seed: 'maktabat-al-safwa-branch',
+        from: '#92400e',
+        to: '#451a03',
+        pattern: 'lines',
+      },
+    ],
+    featured: true,
+    order: 4,
+    updatedAt: '2025-08-15T10:00:00Z',
   },
 ];
