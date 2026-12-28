@@ -27,6 +27,7 @@ export interface DirectorState {
   heroProgress: number;
   pastHero: boolean;
   ambientBoost: number;
+  ambientAlphaMultiplier: number;
   activeIndex: number;
 }
 
@@ -113,6 +114,7 @@ export function resolveDirectorState(
       heroProgress,
       pastHero: false,
       ambientBoost: first.scene.ambientBoost ?? 0,
+      ambientAlphaMultiplier: first.scene.ambientAlphaMultiplier ?? 1,
       activeIndex: 0,
     };
   }
@@ -127,6 +129,8 @@ export function resolveDirectorState(
       const t = span > 0 ? clamp01((y - prev.holdEndY) / span) : 1;
       const prevBoost = prev.scene.ambientBoost ?? 0;
       const currBoost = curr.scene.ambientBoost ?? 0;
+      const prevAmbientMul = prev.scene.ambientAlphaMultiplier ?? 1;
+      const currAmbientMul = curr.scene.ambientAlphaMultiplier ?? 1;
       return {
         fromScene: prev.scene,
         toScene: curr.scene,
@@ -136,6 +140,7 @@ export function resolveDirectorState(
         heroProgress: 1,
         pastHero,
         ambientBoost: prevBoost + (currBoost - prevBoost) * t,
+        ambientAlphaMultiplier: prevAmbientMul + (currAmbientMul - prevAmbientMul) * t,
         activeIndex: i,
       };
     }
@@ -150,6 +155,7 @@ export function resolveDirectorState(
         heroProgress: 1,
         pastHero,
         ambientBoost: curr.scene.ambientBoost ?? 0,
+        ambientAlphaMultiplier: curr.scene.ambientAlphaMultiplier ?? 1,
         activeIndex: i,
       };
     }
@@ -165,6 +171,7 @@ export function resolveDirectorState(
     heroProgress: 1,
     pastHero: true,
     ambientBoost: last.scene.ambientBoost ?? 0,
+    ambientAlphaMultiplier: last.scene.ambientAlphaMultiplier ?? 1,
     activeIndex: intervals.length - 1,
   };
 }

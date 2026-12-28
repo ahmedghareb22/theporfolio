@@ -43,9 +43,9 @@ export async function getProjects(): Promise<Project[]> {
   return [...validated].sort((a, b) => a.order - b.order || b.year - a.year);
 }
 
-export async function getFeaturedProjects(): Promise<Project[]> {
+export async function getFeaturedProjects(maxCount = 4): Promise<Project[]> {
   const projects = await getProjects();
-  return projects.filter((project) => project.featured);
+  return projects.filter((project) => project.featured).slice(0, maxCount);
 }
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {

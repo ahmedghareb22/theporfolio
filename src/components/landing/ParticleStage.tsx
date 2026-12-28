@@ -12,12 +12,14 @@ import {
 } from '@/lib/particles';
 import { mountParticleStage, type ParticleStageHandle } from './mountParticleStage';
 import { useSceneDirector } from './useSceneDirector';
-import type { Locale } from '@/types';
+import type { AboutPortraitConfig, Locale, ParticleIconId } from '@/types';
 
 export interface ParticleStageProps {
   locale: Locale;
   name: string;
   skills: readonly SkillLogoItem[];
+  portrait: AboutPortraitConfig;
+  featuredIcons: readonly ParticleIconId[];
 }
 
 function getInitialCapability() {
@@ -34,7 +36,13 @@ function getInitialCapability() {
  * Sets `data-stage="on" | "off"` on <html> so CSS switches section transparency
  * and restores solid backgrounds cleanly in fallback modes.
  */
-export default function ParticleStage({ locale, name, skills }: ParticleStageProps) {
+export default function ParticleStage({
+  locale,
+  name,
+  skills,
+  portrait,
+  featuredIcons,
+}: ParticleStageProps) {
   const prefersReducedMotion = useReducedMotion();
   const { resolvedTheme } = useTheme();
   const [capability] = useState(getInitialCapability);
@@ -91,6 +99,8 @@ export default function ParticleStage({ locale, name, skills }: ParticleStagePro
         isDark: isDarkRef.current,
         isSoftwareGl: capability.isSoftwareGl,
         skills,
+        portrait,
+        featuredIcons,
         onError: () => {
           if (!cancelled) setFailed(true);
         },
@@ -112,7 +122,16 @@ export default function ParticleStage({ locale, name, skills }: ParticleStagePro
         delete root.dataset.stage;
       };
     }
-  }, [shouldFallback, capability.isSoftwareGl, capability.tier, locale, name, skills]);
+  }, [
+    shouldFallback,
+    capability.isSoftwareGl,
+    capability.tier,
+    locale,
+    name,
+    skills,
+    portrait,
+    featuredIcons,
+  ]);
 
   if (shouldFallback) return null;
 

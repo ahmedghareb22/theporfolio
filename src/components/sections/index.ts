@@ -1,6 +1,7 @@
 export { AboutSection } from './about';
 export { ContactSection } from './contact';
 export { ExperienceSection } from './experience';
+export { FeaturedProjectsSection } from './featured';
 export { Hero } from './hero';
 export { NotesSection } from './notes';
 export { ProjectsSection } from './projects';

@@ -27,6 +27,8 @@ export interface ProjectGithubMeta {
   lastSyncedAt?: string;
 }
 
+export type ParticleIconId = 'dog' | 'book' | 'dumbbell' | 'growth' | 'generic';
+
 export interface Project {
   id: string;
   slug: string;
@@ -45,6 +47,7 @@ export interface Project {
   gallery: ProjectImage[];
   featured: boolean;
   order: number;
+  particleIcon?: ParticleIconId;
   github?: ProjectGithubMeta;
   updatedAt?: string;
 }
@@ -82,6 +85,10 @@ export interface Experience {
 
 export type AboutPhoto = ProjectImage;
 
+export type AboutPortraitConfig =
+  | { kind: 'points'; src: string }
+  | { kind: 'procedural' };
+
 export interface AboutStats {
   projectCount: number;
   technologyCount: number;
@@ -92,6 +99,7 @@ export interface AboutContent {
   headline: LocalizedText;
   paragraphs: LocalizedText[];
   photo: AboutPhoto;
+  portrait: AboutPortraitConfig;
   extraSkills: string[];
   currentlyFocus?: LocalizedText;
 }

@@ -8,6 +8,7 @@ import {
   Vector2,
   WebGLRenderer,
   type ShaderMaterial,
+  type Vector3,
 } from 'three';
 import {
   buildGroupAttributeBuffer,
@@ -18,6 +19,14 @@ import {
 } from './particleMaterial';
 import { PARTICLES_CONFIG } from './particles.config';
 import { clamp01 } from './seeded-random';
+import {
+  buildParticlePermutation,
+  permuteScalar,
+  permuteVec3,
+  scatterScalar,
+  scatterVec3,
+  type ParticlePermutation,
+} from './shuffle';
 import type { SceneTiltConfig, WorldBounds } from './particles.types';
 
 export interface ParticleSystemOptions {
@@ -38,9 +47,15 @@ export interface ParticleStageParams {
   tiltConfig?: SceneTiltConfig;
   shapeOpacity: number;
   ambientBoost: number;
+  ambientAlphaMultiplier?: number;
   sizeScale: number;
   offsetX: number;
   offsetY: number;
+  /** Optional [0..1] tone modulation weight (0 for neutral scenes, 1 for photo portrait). */
+  toneWeight?: number;
+  /** Optional [0..1] anchor-group transform weights applied independently to aFrom / aTo. */
+  anchorFromWeight?: number;
+  anchorToWeight?: number;
 }
 
 /**
@@ -73,8 +88,23 @@ export class ParticleSystem {
   private readonly positionAttr: BufferAttribute;
   private readonly fromAttr: BufferAttribute;
   private readonly toAttr: BufferAttribute;
+  private readonly toneFromAttr: BufferAttribute;
+  private readonly toneToAttr: BufferAttribute;
+  private readonly anchorAttr: BufferAttribute;
+  private readonly anchorIconAttr: BufferAttribute;
+  private readonly neutralTone: Float32Array;
+  private readonly neutralZero: Float32Array;
+  private readonly permutation: ParticlePermutation;
   private currentFromRef: Float32Array | null = null;
   private currentToRef: Float32Array | null = null;
+  private currentFromToneRef: Float32Array | null = null;
+  private currentToToneRef: Float32Array | null = null;
+  private currentAnchorRef: Float32Array | null = null;
+  private currentAnchorIconRef: Float32Array | null = null;
+  private readonly anchorHoverTarget = new Float32Array(PARTICLES_CONFIG.cards.count);
+  private readonly anchorHoverCurrent = new Float32Array(PARTICLES_CONFIG.cards.count);
+  private readonly anchorProgressTarget = new Float32Array(PARTICLES_CONFIG.cards.count).fill(1);
+  private readonly anchorProgressCurrent = new Float32Array(PARTICLES_CONFIG.cards.count).fill(1);
   private ambientLoaded = false;
 
   private readonly handleContextLost: (event: Event) => void;
@@ -93,9 +123,17 @@ export class ParticleSystem {
   private shapeOpacityCurrent = 1;
   private ambientBoostTarget = 0;
   private ambientBoostCurrent = 0;
+  private ambientAlphaMultiplierTarget = 1;
+  private ambientAlphaMultiplierCurrent = 1;
   private basePointSize: number;
   private sizeScaleTarget = 1;
   private sizeScaleCurrent = 1;
+  private toneWeightTarget = 0;
+  private toneWeightCurrent = 0;
+  private anchorFromWeight = 0;
+  private anchorToWeight = 0;
+  private toneInvertTarget: number;
+  private toneInvertCurrent: number;
   private elapsedTime = 0;
   private rotationX = 0;
   private rotationY = 0;
@@ -117,6 +155,11 @@ export class ParticleSystem {
     const split = splitParticleBudget(this.maxCount, options.ambientRatio);
     this.ambientCount = split.ambientCount;
     this.shapeCount = split.shapeCount;
+    this.permutation = buildParticlePermutation(
+      this.maxCount,
+      this.ambientCount,
+      PARTICLES_CONFIG.seed
+    );
     this.isSoftwareGl = options.isSoftwareGl;
     const { renderer: rCfg, appearance: aCfg } = PARTICLES_CONFIG;
 
@@ -164,16 +207,37 @@ export class ParticleSystem {
     this.positionAttr = new BufferAttribute(new Float32Array(this.maxCount * 3), 3);
     this.fromAttr = new BufferAttribute(new Float32Array(this.maxCount * 3), 3);
     this.toAttr = new BufferAttribute(new Float32Array(this.maxCount * 3), 3);
+    const toneFromInit = new Float32Array(this.maxCount).fill(1);
+    const toneToInit = new Float32Array(this.maxCount).fill(1);
+    this.toneFromAttr = new BufferAttribute(toneFromInit, 1);
+    this.toneToAttr = new BufferAttribute(toneToInit, 1);
+    this.anchorAttr = new BufferAttribute(new Float32Array(this.maxCount), 1);
+    this.anchorIconAttr = new BufferAttribute(new Float32Array(this.maxCount), 1);
+    this.neutralTone = new Float32Array(this.shapeCount).fill(1);
+    this.neutralZero = new Float32Array(this.shapeCount);
     this.geometry.setAttribute('position', this.positionAttr);
     this.geometry.setAttribute('aFrom', this.fromAttr);
     this.geometry.setAttribute('aTo', this.toAttr);
+    this.geometry.setAttribute('aToneFrom', this.toneFromAttr);
+    this.geometry.setAttribute('aToneTo', this.toneToAttr);
+    this.geometry.setAttribute('aAnchor', this.anchorAttr);
+    this.geometry.setAttribute('aAnchorIcon', this.anchorIconAttr);
     this.geometry.setAttribute(
       'aRandom',
-      new BufferAttribute(buildRandomSeedBuffer(this.maxCount), 3)
+      new BufferAttribute(
+        permuteVec3(buildRandomSeedBuffer(this.maxCount), this.permutation.gpuToLogical),
+        3
+      )
     );
     this.geometry.setAttribute(
       'aGroup',
-      new BufferAttribute(buildGroupAttributeBuffer(this.maxCount, this.ambientCount), 1)
+      new BufferAttribute(
+        permuteScalar(
+          buildGroupAttributeBuffer(this.maxCount, this.ambientCount),
+          this.permutation.gpuToLogical
+        ),
+        1
+      )
     );
     this.geometry.setDrawRange(0, this.maxCount);
 
@@ -190,6 +254,8 @@ export class ParticleSystem {
     this.targetColor.copy(this.currentColor);
     this.currentOpacity = options.isDark ? aCfg.baseOpacityDark : aCfg.baseOpacityLight;
     this.targetOpacity = this.currentOpacity;
+    this.toneInvertCurrent = options.isDark ? 0 : 1;
+    this.toneInvertTarget = this.toneInvertCurrent;
 
     this.points = new Points(this.geometry, this.material);
     this.points.frustumCulled = false;
@@ -240,17 +306,25 @@ export class ParticleSystem {
         `ParticleSystem.setAmbientPositions: expected ${expected}, received ${ambient.length}.`
       );
     }
-    (this.positionAttr.array as Float32Array).set(ambient, 0);
-    (this.fromAttr.array as Float32Array).set(ambient, 0);
-    (this.toAttr.array as Float32Array).set(ambient, 0);
+    const { ambientSlots } = this.permutation;
+    scatterVec3(ambient, ambientSlots, this.positionAttr.array as Float32Array);
+    scatterVec3(ambient, ambientSlots, this.fromAttr.array as Float32Array);
+    scatterVec3(ambient, ambientSlots, this.toAttr.array as Float32Array);
     this.positionAttr.needsUpdate = true;
     this.fromAttr.needsUpdate = true;
     this.toAttr.needsUpdate = true;
     this.ambientLoaded = true;
   }
 
-  /** Uploads shape morph buffers into the shape slice [ambientCount..maxCount). */
-  setTargets(from: Float32Array, to: Float32Array): void {
+  /** Uploads shape morph buffers (plus optional tone & anchor masks) via deterministic permuted slots. */
+  setTargets(
+    from: Float32Array,
+    to: Float32Array,
+    fromTone?: Float32Array,
+    toTone?: Float32Array,
+    anchors?: Float32Array,
+    iconMask?: Float32Array
+  ): void {
     if (this.disposed) return;
     const expected = this.shapeCount * 3;
     if (from.length !== expected || to.length !== expected) {
@@ -258,21 +332,84 @@ export class ParticleSystem {
         `ParticleSystem.setTargets: expected Float32Array length ${expected}, received from=${from.length}, to=${to.length}.`
       );
     }
-    const offset = this.ambientCount * 3;
+    const { shapeSlots } = this.permutation;
     if (this.currentFromRef !== from) {
-      (this.positionAttr.array as Float32Array).set(from, offset);
-      (this.fromAttr.array as Float32Array).set(from, offset);
+      scatterVec3(from, shapeSlots, this.positionAttr.array as Float32Array);
+      scatterVec3(from, shapeSlots, this.fromAttr.array as Float32Array);
       this.positionAttr.needsUpdate = true;
       this.fromAttr.needsUpdate = true;
       this.currentFromRef = from;
     }
     if (this.currentToRef !== to) {
-      (this.toAttr.array as Float32Array).set(to, offset);
+      scatterVec3(to, shapeSlots, this.toAttr.array as Float32Array);
       this.toAttr.needsUpdate = true;
       this.currentToRef = to;
     }
+    const resolvedFromTone =
+      fromTone && fromTone.length === this.shapeCount ? fromTone : this.neutralTone;
+    const resolvedToTone =
+      toTone && toTone.length === this.shapeCount ? toTone : this.neutralTone;
+    if (this.currentFromToneRef !== resolvedFromTone) {
+      scatterScalar(resolvedFromTone, shapeSlots, this.toneFromAttr.array as Float32Array);
+      this.toneFromAttr.needsUpdate = true;
+      this.currentFromToneRef = resolvedFromTone;
+    }
+    if (this.currentToToneRef !== resolvedToTone) {
+      scatterScalar(resolvedToTone, shapeSlots, this.toneToAttr.array as Float32Array);
+      this.toneToAttr.needsUpdate = true;
+      this.currentToToneRef = resolvedToTone;
+    }
+    const resolvedAnchors =
+      anchors && anchors.length === this.shapeCount ? anchors : this.neutralZero;
+    const resolvedIconMask =
+      iconMask && iconMask.length === this.shapeCount ? iconMask : this.neutralZero;
+    if (this.currentAnchorRef !== resolvedAnchors) {
+      scatterScalar(resolvedAnchors, shapeSlots, this.anchorAttr.array as Float32Array);
+      this.anchorAttr.needsUpdate = true;
+      this.currentAnchorRef = resolvedAnchors;
+    }
+    if (this.currentAnchorIconRef !== resolvedIconMask) {
+      scatterScalar(resolvedIconMask, shapeSlots, this.anchorIconAttr.array as Float32Array);
+      this.anchorIconAttr.needsUpdate = true;
+      this.currentAnchorIconRef = resolvedIconMask;
+    }
     if (!this.ambientLoaded) {
       this.positionAttr.needsUpdate = true;
+    }
+  }
+
+  /** Writes live viewport world center offsets & scales for up to 4 DOM-anchored groups. */
+  setAnchorTransforms(offsets: Float32Array, scales: Float32Array): void {
+    if (this.disposed) return;
+    const uOffset = this.material.uniforms.uAnchorOffset?.value as Vector3[] | undefined;
+    const uScale = this.material.uniforms.uAnchorScale?.value as number[] | undefined;
+    if (!uOffset || !uScale) return;
+    const max = Math.min(PARTICLES_CONFIG.cards.count, uOffset.length, uScale.length);
+    for (let i = 0; i < max; i += 1) {
+      uOffset[i]?.set(
+        offsets[i * 3] ?? 0,
+        offsets[i * 3 + 1] ?? 0,
+        offsets[i * 3 + 2] ?? 0
+      );
+      uScale[i] = scales[i] ?? 1;
+    }
+  }
+
+  /** Sets hover/focus reveal target for one anchored card group (0..3). */
+  setAnchorHover(index: number, active: boolean): void {
+    if (index < 0 || index >= this.anchorHoverTarget.length) return;
+    this.anchorHoverTarget[index] = active ? 1 : 0;
+  }
+
+  /** Sets assembly progress [0..1] for one anchored card group (0..3). Invalid values default to 1. */
+  setAnchorProgress(index: number, progress: number, instant = false): void {
+    if (index < 0 || index >= this.anchorProgressTarget.length) return;
+    const clamped = clamp01(Number.isFinite(progress) ? progress : 1);
+    this.anchorProgressTarget[index] = clamped;
+    if (instant) {
+      this.anchorProgressCurrent[index] = clamped;
+      const uProg = this.material.uniforms.uAnchorProgress?.value as number[] | undefined;
+      if (uProg) uProg[index] = clamped;
     }
   }
 
@@ -296,7 +433,15 @@ export class ParticleSystem {
     }
     this.shapeOpacityTarget = clamp01(params.shapeOpacity);
     this.ambientBoostTarget = clamp01(params.ambientBoost);
+    const nextAmbientMul = params.ambientAlphaMultiplier;
+    this.ambientAlphaMultiplierTarget =
+      typeof nextAmbientMul === 'number' && Number.isFinite(nextAmbientMul)
+        ? clamp01(nextAmbientMul)
+        : 1;
     this.sizeScaleTarget = Math.max(0.25, params.sizeScale);
+    this.toneWeightTarget = clamp01(params.toneWeight ?? 0);
+    this.anchorFromWeight = clamp01(params.anchorFromWeight ?? 0);
+    this.anchorToWeight = clamp01(params.anchorToWeight ?? 0);
     this.shapeOffsetTarget.set(params.offsetX, params.offsetY);
   }
 
@@ -312,6 +457,7 @@ export class ParticleSystem {
     const { baseOpacityDark, baseOpacityLight } = PARTICLES_CONFIG.appearance;
     this.targetColor.copy(isDark ? this.colorDark : this.colorLight);
     this.targetOpacity = isDark ? baseOpacityDark : baseOpacityLight;
+    this.toneInvertTarget = isDark ? 0 : 1;
   }
 
   applyAdaptiveQuality(countFactor: number, dprFactor: number): void {
@@ -393,14 +539,46 @@ export class ParticleSystem {
 
     const smoothBlend = 1 - Math.exp(-8 * dt);
     const themeBlend = 1 - Math.exp(-appearance.themeLerpSpeed * dt);
+    const hoverBlend = 1 - Math.exp(-PARTICLES_CONFIG.cards.hoverLerpSpeed * dt);
     this.currentColor.lerp(this.targetColor, themeBlend);
     this.currentOpacity += (this.targetOpacity - this.currentOpacity) * themeBlend;
     this.shapeOpacityCurrent += (this.shapeOpacityTarget - this.shapeOpacityCurrent) * smoothBlend;
     this.ambientBoostCurrent += (this.ambientBoostTarget - this.ambientBoostCurrent) * smoothBlend;
+    this.ambientAlphaMultiplierCurrent +=
+      (this.ambientAlphaMultiplierTarget - this.ambientAlphaMultiplierCurrent) * smoothBlend;
     this.sizeScaleCurrent += (this.sizeScaleTarget - this.sizeScaleCurrent) * smoothBlend;
+    this.toneWeightCurrent += (this.toneWeightTarget - this.toneWeightCurrent) * smoothBlend;
+    this.toneInvertCurrent += (this.toneInvertTarget - this.toneInvertCurrent) * themeBlend;
     this.shapeOffsetCurrent.lerp(this.shapeOffsetTarget, smoothBlend);
 
+    const pCfg = PARTICLES_CONFIG.portrait;
+    const themeToneStrength =
+      pCfg.toneStrengthDark +
+      (pCfg.toneStrengthLight - pCfg.toneStrengthDark) * this.toneInvertCurrent;
+
     const u = this.material.uniforms;
+    const uAnchorHover = u.uAnchorHover?.value as number[] | undefined;
+    if (uAnchorHover) {
+      for (let i = 0; i < this.anchorHoverCurrent.length; i += 1) {
+        const prev = this.anchorHoverCurrent[i] ?? 0;
+        const target = this.anchorHoverTarget[i] ?? 0;
+        const next = prev + (target - prev) * hoverBlend;
+        this.anchorHoverCurrent[i] = next;
+        uAnchorHover[i] = next;
+      }
+    }
+    const progressBlend = 1 - Math.exp(-PARTICLES_CONFIG.cards.progressLerpSpeed * dt);
+    const uAnchorProgress = u.uAnchorProgress?.value as number[] | undefined;
+    if (uAnchorProgress) {
+      for (let i = 0; i < this.anchorProgressCurrent.length; i += 1) {
+        const prev = this.anchorProgressCurrent[i] ?? 1;
+        const target = this.anchorProgressTarget[i] ?? 1;
+        const next = prev + (target - prev) * progressBlend;
+        this.anchorProgressCurrent[i] = next;
+        uAnchorProgress[i] = next;
+      }
+    }
+
     if (u.uTime) u.uTime.value = this.elapsedTime;
     if (u.uRotateX) u.uRotateX.value = this.rotationX;
     if (u.uRotateY) u.uRotateY.value = this.rotationY;
@@ -409,7 +587,13 @@ export class ParticleSystem {
     if (u.uOpacity) u.uOpacity.value = this.currentOpacity;
     if (u.uShapeOpacity) u.uShapeOpacity.value = this.shapeOpacityCurrent;
     if (u.uAmbientBoost) u.uAmbientBoost.value = this.ambientBoostCurrent;
+    if (u.uAmbientAlphaMultiplier)
+      u.uAmbientAlphaMultiplier.value = this.ambientAlphaMultiplierCurrent;
     if (u.uSize) u.uSize.value = this.basePointSize * this.sizeScaleCurrent;
+    if (u.uToneInvert) u.uToneInvert.value = this.toneInvertCurrent;
+    if (u.uToneStrength) u.uToneStrength.value = this.toneWeightCurrent * themeToneStrength;
+    if (u.uAnchorFromWeight) u.uAnchorFromWeight.value = this.anchorFromWeight;
+    if (u.uAnchorToWeight) u.uAnchorToWeight.value = this.anchorToWeight;
 
     this.renderer.render(this.scene, this.camera);
   }

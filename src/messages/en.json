@@ -177,6 +177,9 @@
   },
   "projects": {
     "selectedWork": "Selected Work",
+    "featuredHeading": "Featured Projects",
+    "featuredIntro": "Four selected builds exploring responsive craft, bilingual architecture, and interactive motion.",
+    "cardAriaLabel": "{title} — {category}, {year}",
     "homeIntro": "A focused set of bilingual web builds and brand experiences.",
     "heading": "All Projects",
     "subheading": "Case studies and placeholder launches showcasing frontend craft, motion, and bilingual architecture.",

@@ -1,16 +1,22 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { FEATURED_CONFIG } from '@/components/sections/featured/featured.config';
 import {
   ambientTarget,
   buildParticleScenes,
+  buildPortraitTarget,
+  cardsTarget,
   computeSkillConstellationLayout,
   getOrCreateTarget,
   getTotalScrollVh,
+  LANDING_SCENES,
   PARTICLES_CONFIG,
   ParticleSystem,
+  prefetchPortraitPoints,
   readSiteHeaderHeightPx,
   resolveLocaleFontFamily,
   waitForLocaleFont,
+  type CardsTargetBuffers,
   type DirectorState,
   type SkillLogoItem,
   type TargetProviderId,
@@ -28,7 +34,8 @@ import {
   scheduleAfterDraw,
   scheduleIdleTask,
 } from './stageScheduler';
-import type { Locale } from '@/types';
+import { createAnchorController, type AnchorControllerHandle } from './useAnchorRects';
+import type { AboutPortraitConfig, Locale, ParticleIconId } from '@/types';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,6 +48,8 @@ export interface MountParticleStageOptions {
   isDark: boolean;
   isSoftwareGl: boolean;
   skills: readonly SkillLogoItem[];
+  portrait: AboutPortraitConfig;
+  featuredIcons: readonly ParticleIconId[];
   onError: () => void;
 }
 
@@ -57,12 +66,30 @@ export interface ParticleStageHandle {
 export function mountParticleStage(
   options: MountParticleStageOptions
 ): ParticleStageHandle {
-  const { canvasHost, heroStage, locale, name, count, isDark, isSoftwareGl, skills, onError } = options;
+  const {
+    canvasHost,
+    heroStage,
+    locale,
+    name,
+    count,
+    isDark,
+    isSoftwareGl,
+    skills,
+    portrait,
+    featuredIcons,
+    onError,
+  } = options;
   const heroScenes = buildParticleScenes();
   const providerTargets = new Map<TargetProviderId, Float32Array>();
+  const providerTones = new Map<TargetProviderId, Float32Array>();
+  let cardsBuffers: CardsTargetBuffers | null = null;
+  let cardsAspect = 0;
   const isRtl = locale === 'ar';
 
   let disposed = false;
+  let buildVersion = 0;
+  let portraitLoading = false;
+  let portraitUsesTone = false;
   let rafId = 0;
   let cancelAfterDraw: (() => void) | null = null;
   let cancelIdle: (() => void) | null = null;
@@ -90,10 +117,96 @@ export function mountParticleStage(
   const shapeCount = system.getShapeCount();
   const ambientCount = system.getAmbientCount();
 
+  const anchorControllers: AnchorControllerHandle[] = LANDING_SCENES.filter(
+    (scene) => scene.anchors
+  ).map((scene) =>
+    createAnchorController({
+      selector: scene.anchors?.selector ?? '',
+      maxAnchors: scene.anchors?.count ?? PARTICLES_CONFIG.cards.count,
+      getWorldBounds: () => system.getWorldBounds(),
+      onTransforms: (frame) => system.setAnchorTransforms(frame.offsets, frame.scales),
+      onHoverChange: (index, active) => system.setAnchorHover(index, active),
+      onProgressChange: (index, progress, instant) =>
+        system.setAnchorProgress(index, progress, instant),
+    })
+  );
+  const measureAnchors = () => {
+    for (const ctrl of anchorControllers) ctrl.measure();
+  };
+  const syncAnchorsScroll = () => {
+    for (const ctrl of anchorControllers) ctrl.syncScroll();
+  };
+
+  const resolveCardsAspect = (widthPx: number): number =>
+    widthPx >= FEATURED_CONFIG.largeScreenMinPx
+      ? FEATURED_CONFIG.desktopAspect
+      : FEATURED_CONFIG.tabletAspect;
+
+  const ensureCardsTarget = (): Float32Array | null => {
+    const nextAspect = resolveCardsAspect(window.innerWidth);
+    if (cardsBuffers && Math.abs(cardsAspect - nextAspect) < 0.001) {
+      return cardsBuffers.positions;
+    }
+    try {
+      cardsBuffers = cardsTarget({
+        count: shapeCount,
+        seed: PARTICLES_CONFIG.seed,
+        icons: featuredIcons,
+        aspect: nextAspect,
+        frameStyle: FEATURED_CONFIG.cardFrameStyle,
+        isRtl,
+      });
+      cardsAspect = nextAspect;
+      providerTargets.set('cards', cardsBuffers.positions);
+      return cardsBuffers.positions;
+    } catch {
+      if (!disposed) onError();
+      return null;
+    }
+  };
+
+  const ensurePortraitTarget = (version: number) => {
+    if (portrait.kind !== 'points' || portraitLoading || !cachedParams || providerTones.has('bust')) return;
+    portraitLoading = true;
+    const params = cachedParams;
+    const aspect = params.heightPx > 0 ? params.widthPx / params.heightPx : 16 / 9;
+    void buildPortraitTarget(shapeCount, {
+      src: portrait.src,
+      context: {
+        count: shapeCount,
+        seed: PARTICLES_CONFIG.seed,
+        bounds: params.bounds,
+        locale: params.locale,
+        text: params.text,
+        fontFamily: params.fontFamily,
+        aspect,
+        headerHeightPx: params.headerHeightPx,
+        viewportHeightPx: params.viewportHeightPx,
+      },
+    }).then((result) => {
+      if (disposed || version !== buildVersion) return;
+      portraitLoading = false;
+      providerTargets.set('bust', result.positions);
+      providerTones.set('bust', result.tones);
+      portraitUsesTone = result.source === 'points';
+      applyFrameState();
+    });
+  };
+
   const ensureTarget = (targetId: TargetProviderId): Float32Array | null => {
     const existing = providerTargets.get(targetId);
-    if (existing) return existing;
+    if (existing) {
+      if (targetId === 'bust' && portrait.kind === 'points' && !providerTones.has('bust')) {
+        ensurePortraitTarget(buildVersion);
+      }
+      return existing;
+    }
     if (!cachedParams) return null;
+    if (targetId === 'cards') return ensureCardsTarget();
+    if (targetId === 'bust' && portrait.kind === 'points') {
+      ensurePortraitTarget(buildVersion);
+      return providerTargets.get('dust') ?? null;
+    }
     try {
       const built = getOrCreateTarget(targetId, cachedParams);
       providerTargets.set(targetId, built);
@@ -117,11 +230,35 @@ export function mountParticleStage(
     const fromBuf = ensureTarget(frame.fromShape);
     const toBuf = ensureTarget(frame.toShape);
     if (!fromBuf || !toBuf) return;
-    system.setTargets(fromBuf, toBuf);
-    system.setStageParams(frame.params);
+    const isCardsHold = frame.fromShape === 'cards' && frame.toShape === 'cards';
+    const resolvedFromBuf = isCardsHold ? ensureTarget('dust') : fromBuf;
+    if (!resolvedFromBuf) return;
+    const fromTone = frame.fromShape === 'bust' && portraitUsesTone ? providerTones.get('bust') : undefined;
+    const toTone = frame.toShape === 'bust' && portraitUsesTone ? providerTones.get('bust') : undefined;
+    const usesCards = frame.fromShape === 'cards' || frame.toShape === 'cards';
+    system.setTargets(
+      resolvedFromBuf,
+      toBuf,
+      fromTone,
+      toTone,
+      usesCards ? cardsBuffers?.anchors : undefined,
+      usesCards ? cardsBuffers?.iconMask : undefined
+    );
+    system.setStageParams({
+      ...frame.params,
+      anchorFromWeight: isCardsHold ? 0 : frame.params.anchorFromWeight,
+      anchorToWeight: isCardsHold ? 1 : frame.params.anchorToWeight,
+      toneWeight: portraitUsesTone ? (frame.params.toneWeight ?? 0) : 0,
+    });
+    if (usesCards) syncAnchorsScroll();
   };
 
   const buildTargets = async () => {
+    const version = ++buildVersion;
+    portraitLoading = false;
+    portraitUsesTone = false;
+    if (portrait.kind === 'points') prefetchPortraitPoints(portrait.src);
+
     const fontFamily = resolveLocaleFontFamily(locale);
     const badgeFontFamily = resolveLocaleFontFamily('en');
     const badgeSample = skills.filter((s) => s.kind === 'badge').map((s) => s.badgeText).join('');
@@ -129,7 +266,7 @@ export function mountParticleStage(
       waitForLocaleFont(locale, fontFamily, name),
       badgeSample.length > 0 ? waitForLocaleFont('en', badgeFontFamily, badgeSample) : Promise.resolve(true),
     ]);
-    if (disposed) return;
+    if (disposed || version !== buildVersion) return;
 
     const widthPx = window.innerWidth;
     const heightPx = window.innerHeight;
@@ -139,9 +276,14 @@ export function mountParticleStage(
 
     system.setAmbientPositions(ambientTarget(ambientCount, PARTICLES_CONFIG.seed, bounds));
     providerTargets.clear();
+    providerTones.clear();
+    if (cardsBuffers && Math.abs(cardsAspect - resolveCardsAspect(widthPx)) < 0.001) {
+      providerTargets.set('cards', cardsBuffers.positions);
+    }
     cachedParams = {
       locale, text: name, fontFamily, fontVerified, widthPx, heightPx, count: shapeCount,
-      bounds, skills, headerHeightPx, viewportHeightPx: heightPx, badgeFontFamily, badgeFontVerified,
+      bounds, skills, cardIcons: featuredIcons, headerHeightPx, viewportHeightPx: heightPx,
+      badgeFontFamily, badgeFontVerified,
     };
 
     if (overlay) {
@@ -150,16 +292,22 @@ export function mountParticleStage(
     }
 
     for (const id of ['text', 'dust', 'computer'] as const) ensureTarget(id);
-    if (disposed) return;
+    if (disposed || version !== buildVersion) return;
     targetsReady = true;
+    measureAnchors();
     applyFrameState();
 
     cancelIdle?.();
     cancelIdle = scheduleIdleTask(() => {
       cancelIdle = null;
-      if (disposed) return;
+      if (disposed || version !== buildVersion) return;
       ensureTarget('skillsConstellation');
-      ensureTarget('bust');
+      if (portrait.kind === 'points') {
+        ensurePortraitTarget(version);
+      } else {
+        ensureTarget('bust');
+      }
+      ensureCardsTarget();
     });
   };
 
@@ -214,8 +362,9 @@ export function mountParticleStage(
   const onPointerMove = (e: PointerEvent) => handlePointer(e.clientX, e.clientY);
   const onPointerLeave = () => system.setPointer(0, 0, false);
   const onTouchMove = (e: TouchEvent) => { const t = e.touches[0]; if (t) handlePointer(t.clientX, t.clientY); };
-  const onResize = () => { system.resize(window.innerWidth, window.innerHeight); scheduleRebuild(); };
+  const onResize = () => { system.resize(window.innerWidth, window.innerHeight); measureAnchors(); scheduleRebuild(); };
   const onVisibilityChange = () => { isTabActive = !document.hidden; if (isTabActive) startLoop(); else stopLoop(); };
+  const onScrollTriggerRefresh = () => { if (!disposed) measureAnchors(); };
 
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   document.addEventListener('pointerleave', onPointerLeave, { passive: true });
@@ -224,6 +373,7 @@ export function mountParticleStage(
   window.addEventListener('touchcancel', onPointerLeave, { passive: true });
   window.addEventListener('resize', onResize, { passive: true });
   document.addEventListener('visibilitychange', onVisibilityChange);
+  ScrollTrigger.addEventListener('refresh', onScrollTriggerRefresh);
 
   const headerEl = document.querySelector('header');
   const headerObserver = headerEl ? new ResizeObserver(() => {
@@ -242,10 +392,12 @@ export function mountParticleStage(
       stopLoop();
       cancelIdle?.();
       if (overlay) disposeHeroOverlay(overlay);
+      for (const ctrl of anchorControllers) ctrl.dispose();
       window.clearTimeout(resizeTimer);
       heroStage?.setAttribute('data-hero-ready', 'false');
       heroPinTrigger?.kill();
       headerObserver?.disconnect();
+      ScrollTrigger.removeEventListener('refresh', onScrollTriggerRefresh);
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('touchmove', onTouchMove);

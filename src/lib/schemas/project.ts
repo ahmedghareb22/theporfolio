@@ -13,6 +13,14 @@ const hexColorSchema = z
 
 export const projectPatternSchema = z.enum(['grid', 'dots', 'waves', 'lines']);
 
+export const particleIconSchema = z.enum([
+  'dog',
+  'book',
+  'dumbbell',
+  'growth',
+  'generic',
+]);
+
 export const projectImageSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('placeholder'),
@@ -54,6 +62,7 @@ export const projectSchema = z.object({
   gallery: z.array(projectImageSchema).max(24),
   featured: z.boolean(),
   order: z.number().int().min(0).max(10_000),
+  particleIcon: particleIconSchema.default('generic'),
   github: projectGithubSchema.optional(),
   updatedAt: z.string().datetime().optional(),
 });

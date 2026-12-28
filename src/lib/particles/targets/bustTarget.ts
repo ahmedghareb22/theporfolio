@@ -1,23 +1,29 @@
 import { PARTICLES_CONFIG } from '../particles.config';
 import { createSeededRandom, shufflePointTriplets } from '../seeded-random';
 import {
-  sampleBustHead,
-  sampleBustNeck,
-  sampleBustShoulders,
+  sampleCollar,
+  sampleDevHead,
+  sampleDevNeck,
+  sampleDevShoulders,
+  sampleGlasses,
+  sampleHeadphones,
   type SurfacePoint,
 } from './bustGeometry';
 import type { TargetGenerationContext } from '../particles.types';
 
-const PART_HEAD_WEIGHT = 0.44;
-const PART_NECK_WEIGHT = 0.12;
-const BUST_NORMALIZED_HEIGHT = 0.77; // approx top (0.43) - cut bottom (-0.34)
-const BUST_CENTER_Y_SHIFT = -0.045;
+const PART_HEADPHONES_END = 0.24;
+const PART_GLASSES_END = 0.34;
+const PART_HEAD_END = 0.58;
+const PART_COLLAR_END = 0.67;
+const PART_NECK_END = 0.72;
+
+const BUST_NORMALIZED_HEIGHT = 0.74;
+const BUST_CENTER_Y_SHIFT = 0.025;
 
 /**
- * Generates a deterministic surface-sampled 3D human bust particle target.
- * Applies normal-based density shading (front-facing bias + silhouette rim boost),
- * slight 3/4 view (mirrored in RTL so the bust faces the text column), tiny jitter,
- * and returns exactly `count * 3` finite floats.
+ * Generates a deterministic surface-sampled 3D stylized developer bust:
+ * smooth head, studio over-ear headphones, crisp glasses, and structured collar.
+ * Applies rim-weighted shading for body shells while keeping feature lines sharp.
  */
 export function bustTarget(ctx: TargetGenerationContext): Float32Array {
   const { count, seed, bounds, aspect, locale } = ctx;
@@ -46,10 +52,9 @@ export function bustTarget(ctx: TargetGenerationContext): Float32Array {
     const rxY = cosX * pt.y - sinX * ryZ;
     const rxZ = sinX * pt.y + cosX * ryZ;
 
-    const rnyX = cosY * pt.nx + sinY * pt.nz;
     const rnyZ = -sinY * pt.nx + cosY * pt.nz;
     const rnxZ = sinX * pt.ny + cosX * rnyZ;
-    return { x: ryX, y: rxY, z: rxZ, rnyX, rnxZ };
+    return { x: ryX, y: rxY, z: rxZ, rnxZ };
   };
 
   let filled = 0;
@@ -62,22 +67,32 @@ export function bustTarget(ctx: TargetGenerationContext): Float32Array {
     const u = rand();
     const v = rand();
 
-    const raw =
-      pick < PART_HEAD_WEIGHT
-        ? sampleBustHead(u, v)
-        : pick < PART_HEAD_WEIGHT + PART_NECK_WEIGHT
-          ? sampleBustNeck(u, v)
-          : sampleBustShoulders(u, v);
+    let raw: SurfacePoint;
+    if (pick < PART_HEADPHONES_END) {
+      raw = sampleHeadphones(pick / PART_HEADPHONES_END, u, v);
+    } else if (pick < PART_GLASSES_END) {
+      raw = sampleGlasses((pick - PART_HEADPHONES_END) / (PART_GLASSES_END - PART_HEADPHONES_END), u, v);
+    } else if (pick < PART_HEAD_END) {
+      raw = sampleDevHead(u, v);
+    } else if (pick < PART_COLLAR_END) {
+      raw = sampleCollar((pick - PART_HEAD_END) / (PART_COLLAR_END - PART_HEAD_END), u, v);
+    } else if (pick < PART_NECK_END) {
+      raw = sampleDevNeck(u, v);
+    } else {
+      raw = sampleDevShoulders(u, v);
+    }
 
     const rot = rotatePt(raw);
 
-    // Density shading: prefer viewer-facing surfaces + strong silhouette rim boost
-    const facing = Math.max(0, rot.rnxZ);
-    const rim = Math.pow(1 - Math.min(1, Math.abs(rot.rnxZ)), 1.6);
-    const keepProb = Math.min(1, 0.22 + facing * cfg.frontBias + rim * cfg.rimBoost);
-    if (attempts < maxAttempts * 0.85 && rand() > keepProb) continue;
+    // Keep feature outlines (headphones, glasses, collar) razor sharp; rim-shade body shells
+    if (!raw.isFeature && attempts < maxAttempts * 0.85) {
+      const facing = Math.max(0, rot.rnxZ);
+      const rim = Math.pow(1 - Math.min(1, Math.abs(rot.rnxZ)), 1.75);
+      const keepProb = Math.min(1, 0.2 + facing * cfg.frontBias + rim * cfg.rimBoost);
+      if (rand() > keepProb) continue;
+    }
 
-    const jitter = cfg.jitter;
+    const jitter = raw.isFeature ? cfg.jitter * 0.35 : cfg.jitter;
     const px = (rot.x + (rand() - 0.5) * jitter) * scale;
     const py = (rot.y - BUST_CENTER_Y_SHIFT + (rand() - 0.5) * jitter) * scale;
     const pz = (rot.z + (rand() - 0.5) * jitter) * scale;
@@ -91,9 +106,8 @@ export function bustTarget(ctx: TargetGenerationContext): Float32Array {
     filled += 1;
   }
 
-  // Deterministic safety fill if rejection left any trailing slots
   while (filled < safeCount) {
-    const raw = sampleBustShoulders(rand(), rand());
+    const raw = sampleDevShoulders(rand(), rand());
     const rot = rotatePt(raw);
     const outIdx = filled * 3;
     output[outIdx] = rot.x * scale;

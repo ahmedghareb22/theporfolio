@@ -1,4 +1,4 @@
-import { Color, NormalBlending, ShaderMaterial, type Vector2 } from 'three';
+import { Color, NormalBlending, ShaderMaterial, Vector3, type Vector2 } from 'three';
 import { PARTICLES_CONFIG } from './particles.config';
 import { clamp01, createSeededRandom } from './seeded-random';
 import { PARTICLE_FRAGMENT_SHADER } from './shaders/fragment.glsl';
@@ -58,11 +58,21 @@ export function createParticleMaterial(options: ParticleMaterialOptions): {
   material: ShaderMaterial;
   currentColor: Color;
 } {
-  const { appearance: aCfg, motion: mCfg, ambient: ambCfg } = PARTICLES_CONFIG;
+  const {
+    appearance: aCfg,
+    motion: mCfg,
+    ambient: ambCfg,
+    portrait: pCfg,
+    cards: cCfg,
+  } = PARTICLES_CONFIG;
   const currentColor = new Color(
     options.isDark ? aCfg.colorDarkHex : aCfg.colorLightHex
   );
   const opacity = options.isDark ? aCfg.baseOpacityDark : aCfg.baseOpacityLight;
+  const anchorOffsets = Array.from({ length: cCfg.count }, () => new Vector3());
+  const anchorScales = Array.from({ length: cCfg.count }, () => 1);
+  const anchorHover = Array.from({ length: cCfg.count }, () => 0);
+  const anchorProgress = Array.from({ length: cCfg.count }, () => 1);
 
   const material = new ShaderMaterial({
     vertexShader: PARTICLE_VERTEX_SHADER,
@@ -106,6 +116,23 @@ export function createParticleMaterial(options: ParticleMaterialOptions): {
       uAmbientPointerScale: { value: ambCfg.pointerScale },
       uAmbientBoost: { value: 0 },
       uAmbientBoostAlphaScale: { value: ambCfg.boostAlphaScale },
+      uAmbientAlphaMultiplier: { value: 1 },
+      uToneMin: { value: pCfg.toneMin },
+      uToneSizeMin: { value: pCfg.toneSizeMin },
+      uToneSizeMax: { value: pCfg.toneSizeMax },
+      uToneGammaDark: { value: pCfg.toneGammaDark },
+      uToneSizeVarianceScale: { value: pCfg.toneSizeVarianceScale },
+      uToneInvert: { value: options.isDark ? 0 : 1 },
+      uToneStrength: { value: 0 },
+      uAnchorOffset: { value: anchorOffsets },
+      uAnchorScale: { value: anchorScales },
+      uAnchorHover: { value: anchorHover },
+      uAnchorProgress: { value: anchorProgress },
+      uAnchorFromWeight: { value: 0 },
+      uAnchorToWeight: { value: 0 },
+      uAnchorHoverAlpha: { value: cCfg.hoverAlpha },
+      uAnchorHoverIconScale: { value: cCfg.hoverIconScale },
+      uAnchorHoverDrift: { value: cCfg.hoverDriftAmplitude },
       uColor: { value: currentColor },
       uOpacity: { value: opacity },
       uSoftnessEdge: { value: aCfg.softnessEdge },

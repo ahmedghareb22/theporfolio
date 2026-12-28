@@ -17,7 +17,7 @@ function resolveSideOffsetX(
 ): number {
   if (isMobile || side === 'center') return 0;
   const sign = side === 'end' ? (isRtl ? -1 : 1) : isRtl ? 1 : -1;
-  return sign * worldWidth * PARTICLES_CONFIG.bust.desktopOffsetXRatio;
+  return sign * worldWidth * PARTICLES_CONFIG.portrait.desktopOffsetXRatio;
 }
 
 function resolveOffsetY(
@@ -26,7 +26,7 @@ function resolveOffsetY(
   isMobile: boolean
 ): number {
   if (scene.shape === 'bust' && isMobile) {
-    return worldHeight * PARTICLES_CONFIG.bust.mobileCenterYRatio;
+    return worldHeight * PARTICLES_CONFIG.portrait.mobileCenterYRatio;
   }
   return 0;
 }
@@ -68,9 +68,13 @@ export function computeStageFrame(input: {
         tiltWeight: resolved.tiltWeight,
         shapeOpacity: 1,
         ambientBoost: 0,
+        ambientAlphaMultiplier: 1,
         sizeScale: resolved.sizeScale,
         offsetX: 0,
         offsetY: 0,
+        toneWeight: 0,
+        anchorFromWeight: 0,
+        anchorToWeight: 0,
       },
     };
   }
@@ -94,6 +98,7 @@ export function computeStageFrame(input: {
         resolveShapeAlpha(toScene, isMobile)
       ),
       ambientBoost: director.ambientBoost,
+      ambientAlphaMultiplier: director.ambientAlphaMultiplier,
       sizeScale: lerp(fromScene.sizeScale ?? 1, toScene.sizeScale ?? 1),
       offsetX: lerp(
         resolveSideOffsetX(fromScene.side, worldWidth, isRtl, isMobile),
@@ -103,6 +108,9 @@ export function computeStageFrame(input: {
         resolveOffsetY(fromScene, worldHeight, isMobile),
         resolveOffsetY(toScene, worldHeight, isMobile)
       ),
+      toneWeight: lerp(fromScene.shape === 'bust' ? 1 : 0, toScene.shape === 'bust' ? 1 : 0),
+      anchorFromWeight: pair.fromShape === 'cards' ? 1 : 0,
+      anchorToWeight: pair.toShape === 'cards' ? 1 : 0,
     },
   };
 }

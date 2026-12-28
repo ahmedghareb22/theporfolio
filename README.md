@@ -4,7 +4,7 @@ A bilingual (English / Arabic RTL), dark-first personal portfolio built with Nex
 
 ## Current Phase
 
-**Phase A — Persistent Particle Stage (pre-Supabase)** — One fixed full-viewport WebGL particle stage lives behind the landing page from hero to footer, combining an always-on ambient dot layer (`aGroup = 0`), the pinned hero multi-step sequence, and a section-bound Scene Director that morphs through dust into the procedural 3D human bust at `#about` and ambient scenes across remaining landing sections. Non-landing routes never mount the stage.
+**Phase C — Persistent Stage + Featured Projects Cards (pre-Supabase)** — One fixed full-viewport WebGL particle stage lives behind the landing page from hero to footer, combining an always-on ambient dot layer (`aGroup = 0`), the pinned hero multi-step sequence, the stylized 3D developer bust at `#about`, and four DOM-anchored particle project cards at `#projects` with hover/focus/mobile clip-path image reveals. Non-landing routes never mount the stage.
 
 ## Getting Started
 
@@ -29,7 +29,7 @@ bun run format:check   # prettier --check .
 bun run build          # next build
 ```
 
-Run standalone Bun unit checks directly with `bun - <<'EOF' ... EOF` (or `bun test`) to verify pure modules (`src/lib/particles/director.ts`, `src/lib/particles/targets/bustTarget.ts`, `src/lib/particles/targets/ambientTarget.ts`, `src/lib/particles/targets/layout.ts`, `src/lib/blog-utils.ts`).
+Run standalone Bun unit checks directly with `bun - <<'EOF' ... EOF` (or `bun test`) to verify pure modules (`src/lib/particles/director.ts`, `src/lib/particles/targets/cardsMath.ts`, `src/lib/particles/targets/cardsTarget.ts`, `src/lib/particles/targets/bustTarget.ts`, `src/lib/particles/targets/ambientTarget.ts`, `src/lib/blog-utils.ts`).
 
 ## Architecture
 
@@ -43,22 +43,22 @@ src/
 │   │   ├── blog/            # Safe Markdown notes index, [slug], OG image
 │   │   ├── projects/        # Projects index, [slug] case study, OG image
 │   │   └── page.tsx         # Landing page mounting ParticleStageLoader once
-│   ├── globals.css          # Theme tokens, data-stage transparency & scrims
+│   ├── globals.css          # Theme tokens, data-stage transparency & card fallback
 │   ├── robots.ts & sitemap.ts
 ├── components/
 │   ├── landing/             # Persistent WebGL stage (ParticleStage/Loader, useSceneDirector,
-│   │                        # mountParticleStage, stageFrame, stageRuntime, stageScheduler)
+│   │                        # useAnchorRects, mountParticleStage, stageFrame, stageRuntime, stageScheduler)
 │   ├── blog/                # Safe MarkdownBody, CopyCodeButton, ReadingProgressBar
 │   ├── layout/              # Navbar, MobileNavDrawer, Footer (masked wordmark + BackToTop)
 │   ├── providers/           # ThemeProvider, SmoothScrollProvider (Lenis + ScrollTrigger)
-│   ├── sections/            # Hero (SSR shell only), About, Projects, Experience,
-│   │                        # Services, Testimonials, Notes, Contact
+│   ├── sections/            # Hero, About, Featured (landing #projects), Projects (/projects),
+│   │                        # Experience, Services, Testimonials, Notes, Contact
 │   └── ui/                  # CustomCursor, LanguageSwitcher, ProjectVisual, ThemeToggle
 ├── lib/
-│   ├── particles/           # ParticleSystem (ambient/shape aGroup split), director.ts,
+│   ├── particles/           # ParticleSystem (ambient/shape aGroup + 4 anchored groups), director.ts,
 │   │                        # scenes.config.ts (LANDING_SCENES), particles.config.ts,
-│   │                        # shaders/ (snoise, vertex, fragment), targets/ (text, dust,
-│   │                        # computer, skillsConstellation, bust, ambient)
+│   │                        # shaders/ (snoise, anchors, vertex, fragment), targets/ (text, dust,
+│   │                        # computer, skillsConstellation, bust, cards, cardsMath, strokePath, ambient)
 │   ├── security/csp.ts      # Shared CSP builder for middleware.ts and next.config.ts
 │   └── data.ts, blog-utils.ts, rss.ts, schemas/, sanitize.ts, site.ts
 ├── messages/                # Translation dictionaries (en.json, ar.json)
@@ -67,7 +67,7 @@ src/
 
 ## Notes
 
-- **Adding a section shape**: Add a target provider under `src/lib/particles/targets/`, wire it in `targetCache.ts`, and update its `shape` entry in `LANDING_SCENES` (`src/lib/particles/scenes.config.ts`).
-- **Fallback mode**: `prefers-reduced-motion`, missing WebGL, or low-tier hardware sets `data-stage="off"` on `<html>`, skips mounting the canvas, and restores solid section backgrounds.
+- **Adding a section shape**: Add a target provider under `src/lib/particles/targets/`, wire it in `targetCache.ts`, and update its `shape` entry in `LANDING_SCENES` (`src/lib/particles/scenes.config.ts`). For DOM-anchored particle groups, add `anchors: { selector, count }` on the scene entry.
+- **Fallback mode**: `prefers-reduced-motion`, missing WebGL, or low-tier hardware sets `data-stage="off"` on `<html>`, skips mounting the canvas, restores solid section backgrounds, and displays featured card visuals statically at low opacity.
 - **Translations**: Keep matching keys in `src/messages/en.json` and `src/messages/ar.json`.
 - **Security**: `src/lib/security/csp.ts` is the single source of truth for CSP directives across `src/middleware.ts` and `next.config.ts`.

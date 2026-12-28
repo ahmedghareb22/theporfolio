@@ -1,4 +1,5 @@
 import { bustTarget } from './bustTarget';
+import { cardsTarget } from './cardsTarget';
 import { computerTarget } from './computerTarget';
 import { dustTarget } from './dustTarget';
 import { skillsConstellationTarget } from './skillsConstellationTarget';
@@ -11,7 +12,7 @@ import type {
   TargetProviderId,
   WorldBounds,
 } from '../particles.types';
-import type { Locale } from '@/types';
+import type { Locale, ParticleIconId } from '@/types';
 
 export interface TargetSetParams {
   locale: Locale;
@@ -23,6 +24,7 @@ export interface TargetSetParams {
   count: number;
   bounds: WorldBounds;
   skills?: readonly SkillLogoItem[];
+  cardIcons?: readonly ParticleIconId[];
   headerHeightPx?: number;
   viewportHeightPx?: number;
   badgeFontFamily?: string;
@@ -48,6 +50,8 @@ function buildCacheKey(
     const activeSkills = params.skills ?? SKILL_LOGOS;
     const badgeFont = params.badgeFontFamily ?? params.fontFamily;
     variantKey = `skills:${getSkillListSignature(activeSkills)}|${badgeFont}`;
+  } else if (targetId === 'cards') {
+    variantKey = `cards:${(params.cardIcons ?? []).join(',')}`;
   }
   return `${targetId}|${params.locale}|${bucket}|${roundedAspect}|${boundsKey}|h${headerH}|vh${viewportH}|${params.count}|${variantKey}`;
 }
@@ -103,6 +107,13 @@ export function getOrCreateTarget(
       break;
     case 'bust':
       generated = bustTarget(ctx);
+      break;
+    case 'cards':
+      generated = cardsTarget({
+        count: ctx.count,
+        seed: ctx.seed,
+        icons: params.cardIcons ?? [],
+      }).positions;
       break;
   }
 

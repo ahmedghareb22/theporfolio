@@ -27,6 +27,9 @@ export const mockAboutContent: AboutContent = {
     to: '#2c3d19',
     pattern: 'grid',
   },
+  portrait: {
+    kind: 'procedural',
+  },
   extraSkills: [
     'Firebase',
     'Node.js',

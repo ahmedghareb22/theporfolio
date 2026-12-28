@@ -1,3 +1,4 @@
+import { ANCHOR_GROUPS_GLSL } from './anchors.glsl';
 import { SIMPLEX_NOISE_3D_GLSL } from './snoise.glsl';
 
 /**
@@ -11,6 +12,10 @@ attribute vec3 aFrom;
 attribute vec3 aTo;
 attribute vec3 aRandom;
 attribute float aGroup;
+attribute float aToneFrom;
+attribute float aToneTo;
+attribute float aAnchor;
+attribute float aAnchorIcon;
 
 uniform float uProgress;
 uniform float uTime;
@@ -47,9 +52,18 @@ uniform float uAmbientDriftFreq;
 uniform float uAmbientPointerScale;
 uniform float uAmbientBoost;
 uniform float uAmbientBoostAlphaScale;
+uniform float uAmbientAlphaMultiplier;
+uniform float uToneMin;
+uniform float uToneSizeMin;
+uniform float uToneSizeMax;
+uniform float uToneGammaDark;
+uniform float uToneSizeVarianceScale;
+uniform float uToneInvert;
+uniform float uToneStrength;
 
 varying float vAlpha;
 
+${ANCHOR_GROUPS_GLSL}
 ${SIMPLEX_NOISE_3D_GLSL}
 
 float easeInOutCubic(float t) {
@@ -87,24 +101,68 @@ void main() {
   float sizeBase;
   float groupAlpha;
   float pointerScale;
+  float toneAlpha = 1.0;
+  float toneSize = 1.0;
+  float isCardIcon = 0.0;
 
   if (isAmbient > 0.5) {
     // Always-on ambient dots stay in their volumetric cloud and drift gently
     pos = aFrom + ambientCurlDrift(aFrom, uTime * uAmbientDriftSpeed, aRandom.z);
     sizeBase = uAmbientSize;
-    groupAlpha = uAmbientAlpha * (1.0 + uAmbientBoost * uAmbientBoostAlphaScale);
+    groupAlpha =
+      uAmbientAlpha *
+      (1.0 + uAmbientBoost * uAmbientBoostAlphaScale) *
+      uAmbientAlphaMultiplier;
     pointerScale = uAmbientPointerScale;
   } else {
     float delay = aRandom.x * uMorphSpread;
     float span = max(0.001, 1.0 - uMorphSpread);
-    float localT = clamp((uProgress - delay) / span, 0.0, 1.0);
+
+    // Apply DOM-anchor offset/scale & per-card assembly progress [0..1].
+    vec3 gOffset = vec3(0.0);
+    float gScale = 1.0;
+    float anchorActive = 0.0;
+    float anchorHoverVal = 0.0;
+    float effectiveProgress = uProgress;
+    int anchorIdx = int(floor(aAnchor + 0.5));
+    bool useAnchor =
+      anchorIdx >= 1 &&
+      anchorIdx <= 4 &&
+      (uAnchorFromWeight > 0.001 || uAnchorToWeight > 0.001);
+    if (useAnchor) {
+      float gProgress;
+      readAnchorGroup(anchorIdx, gOffset, gScale, anchorHoverVal, gProgress);
+      if (uAnchorToWeight > 0.5) {
+        effectiveProgress = uProgress * gProgress;
+      }
+    }
+
+    float localT = clamp((effectiveProgress - delay) / span, 0.0, 1.0);
     float easedT = easeInOutCubic(localT);
 
-    pos = mix(aFrom, aTo, easedT);
+    vec3 fromPos = aFrom;
+    vec3 toPos = aTo;
+    if (useAnchor) {
+      float iconScale = mix(1.0, uAnchorHoverIconScale, anchorHoverVal * aAnchorIcon);
+      float finalScale = gScale * iconScale;
+      fromPos = mix(fromPos, fromPos * finalScale + gOffset, uAnchorFromWeight);
+      toPos = mix(toPos, toPos * finalScale + gOffset, uAnchorToWeight);
+      anchorActive = mix(uAnchorFromWeight, uAnchorToWeight, easedT);
+      isCardIcon = anchorActive;
+    }
+
+    pos = mix(fromPos, toPos, easedT);
     float midArc = sin(localT * 3.14159265);
     pos.z += (aRandom.y - 0.5) * uMorphDepthArc * midArc;
     pos = rotateAroundX(rotateAroundY(pos, uRotateY), uRotateX);
     pos.xy += uShapeOffset;
+
+    if (anchorActive > 0.001 && anchorHoverVal > 0.001) {
+      float breath = sin(uTime * 2.2 + aRandom.x * 6.2831853) * 0.5 + 0.5;
+      float angle = aRandom.y * 6.2831853;
+      vec2 baseDir = length(aTo.xy) > 0.0001 ? normalize(aTo.xy) : vec2(cos(angle), sin(angle));
+      pos.xy += baseDir * (uAnchorHoverDrift * anchorHoverVal * anchorActive * (0.45 + 0.55 * breath));
+    }
 
     float t = uTime * uNoiseSpeed;
     vec3 sampleCoord = pos * uNoiseFrequency + vec3(aRandom.z * 3.1, t, t * 0.7);
@@ -113,8 +171,17 @@ void main() {
     float nz = snoise(sampleCoord + vec3(47.2, 13.5, 29.9));
     pos += vec3(nx, ny, nz) * (uNoiseAmplitude * uNoiseMultiplier);
 
+    // Blend tone along the exact same eased progress as position to avoid pops.
+    // uToneInvert flips brightness in light theme so dark ink reads on light canvas.
+    float rawTone = clamp(mix(aToneFrom, aToneTo, easedT), 0.0, 1.0);
+    float contrastTone = pow(max(0.0001, rawTone), mix(uToneGammaDark, 1.0, uToneInvert));
+    float themedTone = mix(contrastTone, 1.0 - rawTone, uToneInvert);
+    float activeTone = mix(1.0, themedTone, uToneStrength);
+    toneAlpha = mix(uToneMin, 1.0, activeTone);
+    toneSize = mix(uToneSizeMin, uToneSizeMax, activeTone);
+
     sizeBase = uSize;
-    groupAlpha = uShapeOpacity;
+    groupAlpha = uShapeOpacity * mix(1.0, uAnchorHoverAlpha, anchorHoverVal * anchorActive);
     pointerScale = 1.0;
   }
 
@@ -146,13 +213,15 @@ void main() {
   float depth = max(0.5, -mvPosition.z);
 
   float depthFactor = 1.0 - smoothstep(uDepthFadeNear, uDepthFadeFar, depth);
-  float sizeJitter = mix(1.0 - uSizeVariance, 1.0 + uSizeVariance, aRandom.y);
+  float rawSizeJitter = mix(1.0 - uSizeVariance, 1.0 + uSizeVariance, aRandom.y);
+  float sizeJitter = mix(1.0, rawSizeJitter, mix(1.0, uToneSizeVarianceScale, uToneStrength));
   float hoverSize = 1.0 + uPointerSizeBoost * hoverFalloff * pointerScale;
-  float pointSize = sizeBase * sizeJitter * hoverSize * uPixelRatio * (8.0 / depth);
+  float pointSize = sizeBase * toneSize * sizeJitter * hoverSize * uPixelRatio * (8.0 / depth);
   gl_PointSize = clamp(pointSize, uMinPointSize * uPixelRatio, uMaxPointSize * uPixelRatio);
 
   float alphaSeed = mix(0.68, 1.0, aRandom.z);
-  vAlpha = alphaSeed * mix(0.28, 1.0, depthFactor) * groupAlpha;
+  float baseAlpha = alphaSeed * toneAlpha * mix(0.28, 1.0, depthFactor) * groupAlpha;
+  vAlpha = mix(baseAlpha, groupAlpha, isCardIcon);
 
   gl_Position = projectionMatrix * mvPosition;
 }

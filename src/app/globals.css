@@ -219,6 +219,23 @@ html[data-stage='on'] .stage-scrim {
   );
 }
 
+/* Fallback mode: show subtle surface + border and static visual behind card text */
+html[data-stage='off'] [data-featured-card] {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  pointer-events: auto !important;
+}
+
+html[data-stage='off'] [data-featured-card-content] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+html[data-stage='off'] [data-featured-card-visual] {
+  clip-path: inset(0% 0% 0% 0%) !important;
+  opacity: 0.25 !important;
+}
+
 /* Accessibility: Respect prefers-reduced-motion globally */
 @media (prefers-reduced-motion: reduce) {
   *,

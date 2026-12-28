@@ -80,6 +80,7 @@ export const mockProjects: Project[] = [
     ],
     featured: true,
     order: 1,
+    particleIcon: 'dog',
     updatedAt: '2026-10-01T10:00:00Z',
   },
   {
@@ -157,6 +158,7 @@ export const mockProjects: Project[] = [
     ],
     featured: true,
     order: 2,
+    particleIcon: 'growth',
     updatedAt: '2026-09-12T10:00:00Z',
   },
   {
@@ -234,6 +236,7 @@ export const mockProjects: Project[] = [
     ],
     featured: true,
     order: 3,
+    particleIcon: 'dumbbell',
     updatedAt: '2025-11-20T10:00:00Z',
   },
   {
@@ -311,6 +314,7 @@ export const mockProjects: Project[] = [
     ],
     featured: true,
     order: 4,
+    particleIcon: 'book',
     updatedAt: '2025-08-15T10:00:00Z',
   },
 ];

@@ -4,13 +4,13 @@ import {
   AboutSection,
   ContactSection,
   ExperienceSection,
+  FeaturedProjectsSection,
   Hero,
   NotesSection,
-  ProjectsSection,
   ServicesSection,
   TestimonialsSection,
 } from '@/components/sections';
-import { getSiteSettings, getSkillLogos } from '@/lib/data';
+import { getAbout, getFeaturedProjects, getSiteSettings, getSkillLogos } from '@/lib/data';
 import { resolveLocale } from '@/lib/locale';
 import { buildPageMetadata } from '@/lib/site';
 import type { Metadata } from 'next';
@@ -41,19 +41,35 @@ export default async function HomePage({
   const resolvedLocale = resolveLocale(locale);
   setRequestLocale(resolvedLocale);
 
-  const [settings, skills] = await Promise.all([getSiteSettings(), getSkillLogos()]);
+  const [settings, skills, about, featuredProjects] = await Promise.all([
+    getSiteSettings(),
+    getSkillLogos(),
+    getAbout(),
+    getFeaturedProjects(),
+  ]);
+  const featuredIcons = featuredProjects.map((project) => project.particleIcon ?? 'generic');
 
   return (
     <>
+      {about.portrait.kind === 'points' ? (
+        <link
+          rel="preload"
+          href={about.portrait.src}
+          as="fetch"
+          crossOrigin="anonymous"
+        />
+      ) : null}
       <ParticleStageLoader
         locale={resolvedLocale}
         name={settings.fullName[resolvedLocale]}
         skills={skills}
+        portrait={about.portrait}
+        featuredIcons={featuredIcons}
       />
       <div data-landing-page="" className="relative z-10">
         <Hero locale={resolvedLocale} />
         <AboutSection locale={resolvedLocale} />
-        <ProjectsSection locale={resolvedLocale} />
+        <FeaturedProjectsSection locale={resolvedLocale} />
         <ExperienceSection locale={resolvedLocale} />
         <ServicesSection locale={resolvedLocale} />
         <TestimonialsSection locale={resolvedLocale} />
